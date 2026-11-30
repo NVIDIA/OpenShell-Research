@@ -65,15 +65,15 @@ override-dependencies = [
     "gstreamer-bundle>=1.28.9,<1.29; sys_platform != 'linux'",
     "huggingface-hub>=1.5,<2",
     "pillow>=13,<14",
-    "pydantic>=2.12.5,<3", # Reachy Mini requires 2.12.5; Gradio's conservative cap excludes it.
+    "pydantic>=2.14.4,<3", # 2.14.4 fixes Pydantic validation advisories. Reachy Mini requires 2.12.5; Gradio's conservative cap excludes both.
     "starlette>=1.6,<2",
 ]
 
 [project.optional-dependencies]
-local_vision = [ "torch>=2.13,<3", "transformers>=5.17,<6", "num2words",] # 5.17.0 fixes Transformers security advisories.
+local_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words",] # torch 2.15.0 fixes torch.load and torch_shm_manager security issues; transformers 5.17.0 fixes Transformers security advisories.
 yolo_vision = [ "ultralytics", "supervision", "onnxruntime",]
 mediapipe_vision = [ "mediapipe>=0.10.35,<0.11",]
-all_vision = [ "torch>=2.13,<3", "transformers>=5.17,<6", "num2words", "ultralytics", "supervision", "onnxruntime", "mediapipe>=0.10.35,<0.11",] # 5.17.0 fixes Transformers security advisories.
+all_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words", "ultralytics", "supervision", "onnxruntime", "mediapipe>=0.10.35,<0.11",] # torch 2.15.0 fixes torch.load and torch_shm_manager security issues; transformers 5.17.0 fixes Transformers security advisories.
 
 [project.scripts]
 reachy-mini-conversation-app = "reachy_mini_conversation_app.main:main"

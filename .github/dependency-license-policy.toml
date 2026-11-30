@@ -60,3 +60,13 @@ evidence = "https://pypi.org/project/gstreamer-bundle/1.28.9/"
 reports = [
     { version = "1.28.9", license = "LGPL-2.1-or-later" },
 ]
+
+[[exception]]
+ecosystem = "pypi"
+name = "torch"
+source = '{"registry":"https://pypi.org/simple"}'
+reason = "Existing optional vision dependency reviewed for a security-only version update; every license component is permissive."
+evidence = "https://pypi.org/project/torch/2.15.0/"
+reports = [
+    { version = "2.15.0", license = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib" },
+]
