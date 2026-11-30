@@ -139,6 +139,15 @@ endpoints and proxies it is configured to use, including `NO_PROXY` entries, and
 of any HTTP redirects they return. Upgrade `golang.org/x/net` and the Go
 toolchain when fixed releases ship.
 
+Dependency scans also flag `golang.org/x/crypto` v0.59.0, the latest release,
+without a fixed version. The Go vulnerability database, OSV, and GitHub
+advisories list nothing against it, and `govulncheck` reports nothing.
+[GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932), for the unmaintained
+OpenPGP packages, was fixed in this module before v0.59.0 by removing them. It
+stays open only for the separate `golang.org/x/crypto/openpgp` module, which
+the exporter does not use. Recheck if a scan names an advisory that affects
+v0.59.0.
+
 The source is extracted from exporter snapshot
 `6a440f05249ac05aa9b9ef8acada4c909ec86bc8`. This distribution retains the Go
 implementation and component tests; deployment tooling lives separately.
