@@ -70,10 +70,10 @@ override-dependencies = [
 ]
 
 [project.optional-dependencies]
-local_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words",] # torch 2.15.0 fixes torch.load and torch_shm_manager advisories; transformers 5.17.0 fixes Transformers security advisories.
+local_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words",] # torch 2.15.0 fixes torch.load and torch_shm_manager security issues; transformers 5.17.0 fixes Transformers security advisories.
 yolo_vision = [ "ultralytics", "supervision", "onnxruntime",]
 mediapipe_vision = [ "mediapipe>=0.10.35,<0.11",]
-all_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words", "ultralytics", "supervision", "onnxruntime", "mediapipe>=0.10.35,<0.11",] # torch 2.15.0 fixes torch.load and torch_shm_manager advisories; transformers 5.17.0 fixes Transformers security advisories.
+all_vision = [ "torch>=2.15,<3", "transformers>=5.17,<6", "num2words", "ultralytics", "supervision", "onnxruntime", "mediapipe>=0.10.35,<0.11",] # torch 2.15.0 fixes torch.load and torch_shm_manager security issues; transformers 5.17.0 fixes Transformers security advisories.
 
 [project.scripts]
 reachy-mini-conversation-app = "reachy_mini_conversation_app.main:main"
