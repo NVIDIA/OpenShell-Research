@@ -469,8 +469,11 @@ update `[tool.uv].environments` and regenerate `uv.lock`.
 [CVE-2026-142229](https://nvd.nist.gov/vuln/detail/CVE-2026-142229): a server
 can return stacked or numerous `Content-Encoding` layers that exhaust client
 memory and CPU. The app, the OpenAI SDK, Gradio, and the Hugging Face Hub client
-use `httpx` only for the Reachy REST, model, and session endpoints configured in
-`.env` and for Hugging Face. Point those settings only at trusted endpoints.
+use `httpx` for the Reachy REST, camera, model, and session endpoints configured
+in `.env`, for Hugging Face, and for any redirects those servers return. With
+`--gradio`, Gradio also checks `api.gradio.app` for a newer version at startup
+and downloads public file URLs that Gradio API clients submit. Point `.env` only
+at trusted endpoints and keep the Gradio UI reachable only by trusted clients.
 Raise the `httpx` floor when a fixed release ships.
 
 `setuptools` 84.2.1, the latest release, is affected by
@@ -479,7 +482,18 @@ patterns can miss Unicode NFD file names and ship excluded files in a wheel or
 sdist. This project defines no `exclude_package_data` or package-discovery
 exclusion patterns, so its builds are not affected. Recheck if either is added.
 
-Dependency scans also flag `torch` 2.15.0 and `pillow` 13.0.0, both the latest
-releases, without a fixed version. OSV and GitHub advisories list nothing
-against either; the newest torch and Pillow advisories were fixed in these
-releases. Recheck if a scan names an advisory that affects them.
+`pillow` 13.0.0, the latest release, is affected by
+[CVE-2026-137940](https://www.cve.org/CVERecord?id=CVE-2026-137940): an
+`ImageMath` integer divide or modulo of `INT32_MIN` by -1 crashes the process.
+The fix ships in 13.1.0, which is not released yet. Neither this app nor Gradio
+uses `ImageMath`. Raise the `pillow` floors to 13.1 when it ships.
+
+`torch` 2.15.0, the latest release, has eight Zero Day Initiative CVEs,
+[CVE-2026-136426](https://www.cve.org/CVERecord?id=CVE-2026-136426) through
+[CVE-2026-136433](https://www.cve.org/CVERecord?id=CVE-2026-136433), with no
+fixed release. Each lets a crafted PT2 archive, AOTInductor package, compiled
+function, distributed checkpoint, or `load_state_dict_from_url` download run
+code when loaded. Only the optional vision extras install torch. The local
+vision extra loads the Hugging Face model that `LOCAL_VISION_MODEL` names, and
+the YOLO extra loads a pinned ONNX face model. Set `LOCAL_VISION_MODEL` only to
+trusted models, and raise the `torch` floor when a fixed release ships.
