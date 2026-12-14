@@ -461,3 +461,25 @@ uv run reachy-mini-app-assistant check .
 
 The checked-in uv resolution targets macOS/Darwin. For Linux deployment,
 update `[tool.uv].environments` and regenerate `uv.lock`.
+
+## Open dependency findings
+
+`httpx` 0.29.0, the latest release, is still affected by
+[CVE-2026-142228](https://nvd.nist.gov/vuln/detail/CVE-2026-142228) and
+[CVE-2026-142229](https://nvd.nist.gov/vuln/detail/CVE-2026-142229): a server
+can return stacked or numerous `Content-Encoding` layers that exhaust client
+memory and CPU. The app, the OpenAI SDK, Gradio, and the Hugging Face Hub client
+use `httpx` only for the Reachy REST, model, and session endpoints configured in
+`.env` and for Hugging Face. Point those settings only at trusted endpoints.
+Raise the `httpx` floor when a fixed release ships.
+
+`setuptools` 84.2.1, the latest release, is affected by
+[CVE-2026-145817](https://nvd.nist.gov/vuln/detail/CVE-2026-145817): exclusion
+patterns can miss Unicode NFD file names and ship excluded files in a wheel or
+sdist. This project defines no `exclude_package_data` or package-discovery
+exclusion patterns, so its builds are not affected. Recheck if either is added.
+
+Dependency scans also flag `torch` 2.15.0 and `pillow` 13.0.0, both the latest
+releases, without a fixed version. OSV and GitHub advisories list nothing
+against either; the newest torch and Pillow advisories were fixed in these
+releases. Recheck if a scan names an advisory that affects them.
