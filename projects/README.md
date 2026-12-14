@@ -29,10 +29,11 @@ including how its location determines the automated review kind.
 
 ## Use case examples
 
-These projects are reference implementations for realistic OpenShell use cases.
+These projects offer reference implementations or build guides for OpenShell use cases.
 They demonstrate end-to-end patterns that readers can understand and adapt;
 they are not presented as production-ready applications.
 
-- `reachy-mini-openshell`: Reachy Mini conversation demo for OpenShell.
+- [Reachy Mini + OpenShell](use-case-examples/reachy-mini-openshell/README.md):
+  Agent build guide for a robot-native conversation and policy demo.
 - `robotics-policy-prover`: Robotics demonstration of policy-proving
   agent-generated actions before execution.
