@@ -78,12 +78,15 @@ npm run build
 npm run verify:visual
 ```
 
-The `fflate` finding [CVE-2026-122146](https://www.cve.org/CVERecord?id=CVE-2026-122146)
-reports unbounded memory allocation in `unzipSync`. It has no fixed release, and
-the maintainer disputes it. `package.json` pins `fflate` 0.8.3, the latest
-release. Only `three-stdlib` loaders and exporters that this demo does not
-import use it, so the production build contains no `fflate` code. Recheck if the
-demo starts loading compressed assets.
+`package.json` overrides `three-stdlib`'s `fflate` ^0.6.9 range with 0.8.4,
+which fixes the `unzip` and `unzipSync` hang reported as
+[CVE-2026-142183](https://www.cve.org/CVERecord?id=CVE-2026-142183). It also
+rejects ZIP entries whose declared size exceeds the DEFLATE compression bound,
+which limits the disputed unbounded allocation reported as
+[CVE-2026-122146](https://www.cve.org/CVERecord?id=CVE-2026-122146).
+Decompression can still expand data about 1,000-fold. Only `three-stdlib` loaders and exporters that this demo
+does not import use `fflate`, so the production build contains no `fflate` code.
+Recheck if the demo starts loading compressed assets.
 
 ## Benchmark the Policy Decision
 

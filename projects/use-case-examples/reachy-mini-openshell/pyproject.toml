@@ -17,7 +17,7 @@ dependencies = [
  "cryptography>=50.0.1,<51", # 50.0.1 fixes cryptography security advisories pulled in by aiortc.
  "dnspython>=2.9.2,<3", # 2.9.2 fixes the WKS record memory and CPU advisory pulled in by aioice.
  "fastrtc>=0.0.34",
- "filelock>=4.2.4,<5", # 4.2.4 includes the 4.2.1 filelock security fixes pulled in by torch and huggingface-hub.
+ "filelock>=4.5.2,<5", # 4.5.2 includes the 4.3.0 filelock lock-ownership and lock-path security fixes pulled in by torch and huggingface-hub.
  "gradio==5.50.1.dev1",
  "gstreamer-bundle>=1.28.9,<1.29; sys_platform != 'linux'", # 1.28.9 fixes GStreamer advisories and supports Python 3.11-3.12 on macOS.
  "huggingface-hub>=1.5,<2",
@@ -29,7 +29,7 @@ dependencies = [
  "protobuf>=7.36,<8", # 7.36.0 fixes protobuf security advisories pulled in by ONNX Runtime.
  "python-dotenv",
  "openai>=2.1",
- "httpx>=0.27",
+ "httpx>=0.29,<1", # 0.29.0 is the latest release; the README covers its open decompression advisories.
  "reachy_mini_dances_library",
  "reachy_mini_toolbox",
  "reachy-mini[mujoco]==1.10.0",

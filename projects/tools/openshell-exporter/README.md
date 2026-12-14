@@ -10,7 +10,7 @@ For other deployment methods and more advanced features, contact
 
 ## Quickstart: local process
 
-Use [Go 1.26.8](https://go.dev/doc/install) and a Bash-compatible shell. Get the
+Use [Go 1.26.12](https://go.dev/doc/install) and a Bash-compatible shell. Get the
 source and enter the project directory:
 
 ```sh
@@ -129,24 +129,6 @@ go vet ./...
 go test -race ./...
 go build ./cmd/...
 ```
-
-`golang.org/x/net` v0.63.0, the latest release, is still affected by
-CVE-2026-97044 ([golang/go#82374](https://go.dev/issue/82374)), as is the copy
-of its `idna` package in the Go 1.26.8 standard library: converting a very long
-non-ASCII host name to Punycode takes quadratic CPU time. The exporter runs
-that code only for outbound HTTP and gRPC connections, on the host names of the
-endpoints and proxies it is configured to use, including `NO_PROXY` entries, and
-of any HTTP redirects they return. Upgrade `golang.org/x/net` and the Go
-toolchain when fixed releases ship.
-
-Dependency scans also flag `golang.org/x/crypto` v0.59.0, the latest release,
-without a fixed version. The Go vulnerability database, OSV, and GitHub
-advisories list nothing against it, and `govulncheck` reports nothing.
-[GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932), for the unmaintained
-OpenPGP packages, was fixed in this module before v0.59.0 by removing them. It
-stays open only for the separate `golang.org/x/crypto/openpgp` module, which
-the exporter does not use. Recheck if a scan names an advisory that affects
-v0.59.0.
 
 The source is extracted from exporter snapshot
 `6a440f05249ac05aa9b9ef8acada4c909ec86bc8`. This distribution retains the Go
