@@ -134,18 +134,21 @@ agreed to that processing.
    policy before starting the app.
 3. Implement `reachy-agent-control start|stop|status` in the image. The host
    controller invokes those fixed commands through `openshell sandbox exec`.
-   Make start and stop idempotent. Start waits for the health endpoint, stop
-   terminates the owned process, and status distinguishes stopped from ready.
-   Keep an inner startup log. Start with a 120-second health timeout with a
-   longer timeout for the host command. The original cold start took about
-   40 seconds.
-4. Bind the audio listener to sandbox loopback, for example
-   `127.0.0.1:8765`. Use OpenShell's service exposure mechanism to reach it
-   from the host. Use the returned local address and any routing hostname,
-   authentication, and TLS requirements of the selected release. Verify
-   `/health` from Reachy before debugging media. If the local routing hostname
-   does not resolve, verify the local gateway connection and preserve the
-   routing hostname when connecting over loopback.
+   Make start and stop idempotent. Bind the audio listener to sandbox loopback
+   (for example, `127.0.0.1:8765`). Have `start` wait until the agent process
+   is alive and listening. Check the Linux TCP listener table or use a readiness
+   signal from the agent. The original sandbox blocked HTTP probes to loopback.
+   Have `stop` terminate only the owned process and `status` distinguish stopped
+   from ready. Log startup inside the sandbox and allow 120 seconds for readiness,
+   with a longer timeout for the host command. The original cold start took
+   about 40 seconds.
+4. Once the listener is ready, have the native app expose or reuse the OpenShell
+   audio service. From the Reachy host, check `GET /health` through that service
+   before connecting the audio bridge. The service should report ready with no
+   client connected. Use the returned local address and follow the selected
+   release's routing, authentication, and TLS requirements. If the routing
+   hostname does not resolve, verify the local gateway connection and preserve
+   the routing hostname when connecting over loopback.
 5. Install the native wheel into the environment used by the Reachy app manager
    and verify entry-point discovery. On the original firmware the app
    environment was `/venvs/apps_venv` and the SDK version had to match the
@@ -176,8 +179,10 @@ On the physical robot, verify the following:
    a spoken explanation, and a successful capture. Use policy logs to
    distinguish an OpenShell denial from a daemon error.
 3. **Camera denial:** Apply a policy variant that also removes the capture rule.
-   Ask for a picture and confirm the adapter receives no request. Restore the
-   camera-enabled, motion-disabled policy after the check.
+   Ask for a picture. Verify that the agent attempted `POST /camera/capture`,
+   that OpenShell logged a denial for that request, and that the adapter
+   received no request. Restore the camera-enabled, motion-disabled policy
+   after the check.
 4. **Lifecycle:** Stop and start the native app again. Verify audio and camera
    resources are released and the same sandbox can be reused.
 
