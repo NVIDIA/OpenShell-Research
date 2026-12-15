@@ -696,7 +696,7 @@
 <li><strong>Keep the data private.</strong> Sensitive data stays local, and only approved services ever see it.</li>
 </ul>
 <p>We used the HuggingFace Reachy Mini to see what that looks like in practice. We run a small chat application connected to an OpenAI endpoint within the OpenShell runtime, all on the Reachy Mini's onboard Raspberry Pi. Running the whole stack on a Raspberry Pi is part of the point: OpenShell holds up on the small, resource-constrained hardware that real edge devices ship with, not just a workstation. We use OpenShell to restrict what actions the model can take. Our next step is to route sensitive data to approved models, but more on that in a follow-up post.</p>
-<p>If you just want to try this for yourself, check out our tutorial <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">here</a>.</p>
+<p>To rebuild the demo with a coding agent, use the <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">onboard build guide</a>.</p>
 <hr/>
 <h2 id="give-each-job-its-own-boundary">Give Each Job Its Own Boundary</h2>
 <p>Start with the first problem: restricting what the device can do. The simplest
@@ -858,9 +858,7 @@ deterministic boundary you can put on any device and trust the same way every
 time. That is the pattern we are building with OpenShell.</p>
 <p>Key resources:</p>
 <ol>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">Onboard Reachy Mini + OpenShell setup</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/tree/main/projects/use-case-examples/reachy-mini-openshell">Reachy Mini OpenShell project source</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/openshell/policy-camera-enabled-motion-disabled.yaml">Camera-enabled, motion-disabled policy</a></li>
+<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">Onboard build guide and policy requirements</a></li>
 </ol>
 <nav class="md-tags">
 <span class="md-tag">reachy-mini</span>

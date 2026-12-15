@@ -436,46 +436,6 @@
 </span>
 </a>
 </li>
-<li class="md-nav__item">
-<a class="md-nav__link" href="#project-resources">
-<span class="md-ellipsis">
-<span class="md-typeset">
-        Project resources
-      </span>
-</span>
-</a>
-</li>
-<li class="md-nav__item">
-<a class="md-nav__link" href="#two-ways-to-use-the-project">
-<span class="md-ellipsis">
-<span class="md-typeset">
-        Two ways to use the project
-      </span>
-</span>
-</a>
-<nav aria-label="Two ways to use the project" class="md-nav">
-<ul class="md-nav__list">
-<li class="md-nav__item">
-<a class="md-nav__link" href="#run-the-application-locally">
-<span class="md-ellipsis">
-<span class="md-typeset">
-        Run the application locally
-      </span>
-</span>
-</a>
-</li>
-<li class="md-nav__item">
-<a class="md-nav__link" href="#build-the-openshell-policy-poc">
-<span class="md-ellipsis">
-<span class="md-typeset">
-        Build the OpenShell policy POC
-      </span>
-</span>
-</a>
-</li>
-</ul>
-</nav>
-</li>
 </ul>
 </nav>
 </div>
@@ -484,8 +444,8 @@
 <div class="md-content" data-md-component="content">
 <article class="md-content__inner md-typeset">
 <h1 id="reachy-mini-openshell">Reachy Mini + OpenShell</h1>
-<p>This project is a reference implementation for running OpenShell on an edge
-device. A conversation agent runs in an onboard sandbox, trusted native code
+<p>This project shows how to build a demo with OpenShell on an edge device.
+A conversation agent runs in an onboard sandbox, trusted native code
 owns the hardware, and local policy mediates the REST calls that can produce
 physical effects on Reachy Mini.</p>
 <h2 id="start-here">Start here</h2>
@@ -493,18 +453,10 @@ physical effects on Reachy Mini.</p>
 Action</a></strong>
 for the reusable edge architecture, implementation decisions, challenges, and
 demo result.</p>
-<p>Follow the <strong><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">project-local onboard setup
-tutorial</a></strong>
-for the copy-and-run build, installation, policy verification, voice demo, and
-troubleshooting steps.</p>
-<p>The tutorial progressively adds:</p>
-<ol>
-<li>A fixed REST tool transport for <code>move_head</code> and <code>stop_motion</code>.</li>
-<li>An OpenShell sandbox around the AI-facing application.</li>
-<li>Direct calls to the Reachy daemon on port <code>8000</code>.</li>
-<li>REST policy rules that enable or disable <code>/api/move/goto</code>.</li>
-<li>Browser and command-line tests that make policy decisions visible.</li>
-</ol>
+<p>Give the <strong><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">onboard build guide</a></strong>
+to a coding agent in a separate workspace. It specifies the native Reachy App,
+the sandboxed conversation agent, the policy, and the tests that show why
+Reachy can take a picture while a turn is blocked.</p>
 <h2 id="what-runs-where">What runs where</h2>
 <table>
 <thead>
@@ -537,23 +489,6 @@ troubleshooting steps.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="project-resources">Project resources</h2>
-<ul>
-<li><a href="../../dev-notes/posts/2026-07-20-policy-controlling-reachy-mini-with-openshell/">Implementation Dev Note</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md">Onboard setup and troubleshooting tutorial</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/tree/main/projects/use-case-examples/reachy-mini-openshell">Application source and README</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/openshell/policy-motion-disabled.yaml">Motion-disabled policy</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/openshell/policy-camera-enabled-motion-disabled.yaml">Camera-enabled, motion-disabled policy</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/openshell/policy-head-motion-enabled.yaml">Head-motion-enabled policy</a></li>
-<li><a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/Dockerfile.openshell">Sandbox Dockerfile</a></li>
-</ul>
-<h2 id="two-ways-to-use-the-project">Two ways to use the project</h2>
-<h3 id="run-the-application-locally">Run the application locally</h3>
-<p>Use the application README for simulator-first development or direct operation
-without an OpenShell sandbox.</p>
-<h3 id="build-the-openshell-policy-poc">Build the OpenShell policy POC</h3>
-<p>Use the onboard setup tutorial when you want to demonstrate direct REST
-restrictions, visible policy denials, and the physical Reachy Mini architecture.</p>
 </article>
 </div>
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
