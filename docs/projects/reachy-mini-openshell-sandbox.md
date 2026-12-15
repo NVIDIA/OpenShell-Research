@@ -1,8 +1,7 @@
 # Reachy Mini + OpenShell Setup Tutorial
 
-The canonical tutorial now lives beside the runnable project:
-
-[Open the onboard setup tutorial](https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md).
+Give the [onboard build guide](https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md)
+to a coding agent to rebuild the demo.
 
 For the engineering story and reusable edge architecture, read
 [Designing OpenShell for the Edge: Why Policy Has to Live Next to the

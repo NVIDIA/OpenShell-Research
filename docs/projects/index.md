@@ -1,21 +1,20 @@
 # Projects
 
-Projects are runnable research demos with their own source code, dependencies,
-setup guide, validation commands, and troubleshooting notes.
+Projects include runnable research demos and guides for building examples with a coding agent.
 
 ## Current Projects
 
 ### [Reachy Mini + OpenShell](reachy-mini-openshell/index.md)
 
-A physical-robot and simulator conversation demo with OpenAI Realtime, a
-robot-native audio and camera bridge, fixed REST actions, an optional Gradio
-diagnostic UI, and OpenShell policy enforcement for physical robot tools.
+A guide for rebuilding the onboard Reachy Mini voice demo with a coding agent.
+Use the robot's native audio and camera and verify that OpenShell allows a
+photo while blocking a turn.
 
 **Want the edge architecture and engineering story?** Read
 [Designing OpenShell for the Edge](../dev-notes/posts/2026-07-20-policy-controlling-reachy-mini-with-openshell.md).
 
 **Building it on a robot?** Follow the
-[project-local onboard setup tutorial](https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md).
+[onboard build guide](https://github.com/NVIDIA/OpenShell-Research/blob/main/projects/use-case-examples/reachy-mini-openshell/ONBOARD_SETUP.md).
 
 ## Project Page Standard
 
