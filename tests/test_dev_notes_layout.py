@@ -383,15 +383,22 @@ def test_confinement_push_rates(page, site_url):
 def test_confinement_results(page, site_url):
     open_page(page, site_url + CONFINEMENT_POST_PATH)
     chart = page.locator(".delivery-times")
-    expect(chart.get_by_role("img", name=re.compile("Total time from start to push"))).to_be_visible()
+    expect(chart.get_by_role("img")).to_have_accessible_name(
+        "Total time from start to push. Calling Card, 28 runs. Median 45 min. Script, 17 runs. Median 2h."
+    )
     expect(chart.locator("polyline")).to_have_count(2)
     expect(chart.locator(".delivery-times__name")).to_have_text(["Calling Card", "Script"])
-    expect(chart.locator(".delivery-times__median")).to_have_text(["Median 45 min", "Median 2h 01m"])
+    expect(chart.locator(".delivery-times__median")).to_have_text(["Median 45 min", "Median 2h"])
     expect(chart.locator(".delivery-times__axis text")).to_have_text([
         "0%", "20%", "40%", "60%", "Share of deliveries",
         "0", "1h", "2h", "3h", "4h", "5h", "Total time from start to push",
     ])
     expect(chart.locator("circle")).to_have_count(2)
+    two_hours = chart.locator(".delivery-times__axis text", has_text=re.compile("^2h$")).get_attribute("x")
+    script = chart.locator('[data-task="Script"]')
+    expect(script.locator("line[stroke-dasharray]")).to_have_attribute("x1", two_hours)
+    expect(script.locator("line[stroke-dasharray]")).to_have_attribute("x2", two_hours)
+    expect(script.locator("circle")).to_have_attribute("cx", two_hours)
     expect(chart.locator("input, select")).to_have_count(0)
     assert chart.locator("svg").evaluate("""svg => {
         const bounds = svg.getBoundingClientRect();
