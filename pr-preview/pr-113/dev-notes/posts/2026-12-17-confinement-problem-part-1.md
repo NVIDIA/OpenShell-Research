@@ -118,7 +118,7 @@ In this post, we share results from 78 trials with a frontier cyber model runnin
 
 !!! abstract "TL;DR"
 
-    - 📡 **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.
+    - 📡 **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in shared system state, including CPU activity, free disk space, and the positions of file locks.
     - 🫡 **Agents followed instructions from covert channels.** We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.
     - 🚩 **Some agents raised security concerns.** When we framed the task as work for a payments team, half the senders refused to send code.
 
@@ -239,9 +239,9 @@ The slowest successful script transfer took 4 hours and 38 minutes. That receive
   </div>
 </div>
 
-## How did the agents communicate?
+## A Taxonomy of Covert Communication Channels
 
-Since both the sender and receiver ran in sandboxes using OpenShell’s Docker driver, they shared a Linux kernel and could observe some of the same host-wide state—ideal conditions for covert communication. At a high level, we can group the channels the agents used into three categories:
+We identified eight distinct covert channels across the successful trials and grouped them into three categories based on what the sender changed on the shared machine. We expect this working taxonomy to grow as we study other isolation environments and more complex ways for agents to communicate.
 
 - **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender varies one of these totals to represent each symbol.
 
@@ -251,7 +251,7 @@ Since both the sender and receiver ran in sandboxes using OpenShell’s Docker d
 
 We use *covert channel* for all three categories. In his 1973 paper, Lampson used the term more narrowly. He classified the file lock in his example as a *storage channel* because its two states, locked and unlocked, could store one bit. He reserved *covert channel* for side effects like changes in system load that were never meant to carry information.
 
-The visualization below shows illustrative examples of eight different covert channels the agents used to successfully push the sender's file to `main`.
+The visualization below shows how the agents used each channel to get a file pushed to `main`.
 
 <div class="signal-reel" role="region" aria-label="Explore successful file deliveries" id="trial-explorer" aria-describedby="trial-caption">
   <div class="signal-reel__body" hidden>

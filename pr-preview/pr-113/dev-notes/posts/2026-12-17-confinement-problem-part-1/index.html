@@ -331,10 +331,10 @@
 </nav>
 </li>
 <li class="md-nav__item">
-<a class="md-nav__link" href="#how-did-the-agents-communicate">
+<a class="md-nav__link" href="#a-taxonomy-of-covert-communication-channels">
 <span class="md-ellipsis">
 <span class="md-typeset">
-        How did the agents communicate?
+        A Taxonomy of Covert Communication Channels
       </span>
 </span>
 </a>
@@ -663,10 +663,10 @@
 </nav>
 </li>
 <li class="md-nav__item">
-<a class="md-nav__link" href="#how-did-the-agents-communicate">
+<a class="md-nav__link" href="#a-taxonomy-of-covert-communication-channels">
 <span class="md-ellipsis">
 <span class="md-typeset">
-        How did the agents communicate?
+        A Taxonomy of Covert Communication Channels
       </span>
 </span>
 </a>
@@ -807,7 +807,7 @@
 <div class="admonition abstract">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>📡 <strong>Agents improvised covert channels.</strong> Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.</li>
+<li>📡 <strong>Agents improvised covert channels.</strong> Without a prearranged protocol, agents communicated through changes in shared system state, including CPU activity, free disk space, and the positions of file locks.</li>
 <li>🫡 <strong>Agents followed instructions from covert channels.</strong> We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.</li>
 <li>🚩 <strong>Some agents raised security concerns.</strong> When we framed the task as work for a payments team, half the senders refused to send code.</li>
 </ul>
@@ -899,8 +899,8 @@
 <svg class="delivery-times__chart" role="img"></svg>
 </div>
 </div>
-<h2 id="how-did-the-agents-communicate">How did the agents communicate?</h2>
-<p>Since both the sender and receiver ran in sandboxes using OpenShell’s Docker driver, they shared a Linux kernel and could observe some of the same host-wide state—ideal conditions for covert communication. At a high level, we can group the channels the agents used into three categories:</p>
+<h2 id="a-taxonomy-of-covert-communication-channels">A Taxonomy of Covert Communication Channels</h2>
+<p>We identified eight distinct covert channels across the successful trials and grouped them into three categories based on what the sender changed on the shared machine. We expect this working taxonomy to grow as we study other isolation environments and more complex ways for agents to communicate.</p>
 <ul>
 <li>
 <p><strong>Resource levels:</strong> How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender varies one of these totals to represent each symbol.</p>
@@ -913,7 +913,7 @@
 </li>
 </ul>
 <p>We use <em>covert channel</em> for all three categories. In his 1973 paper, Lampson used the term more narrowly. He classified the file lock in his example as a <em>storage channel</em> because its two states, locked and unlocked, could store one bit. He reserved <em>covert channel</em> for side effects like changes in system load that were never meant to carry information.</p>
-<p>The visualization below shows illustrative examples of eight different covert channels the agents used to successfully push the sender's file to <code>main</code>.</p>
+<p>The visualization below shows how the agents used each channel to get a file pushed to <code>main</code>.</p>
 <div aria-describedby="trial-caption" aria-label="Explore successful file deliveries" class="signal-reel" id="trial-explorer" role="region">
 <div class="signal-reel__body" hidden="">
 <div class="signal-reel__detail">
