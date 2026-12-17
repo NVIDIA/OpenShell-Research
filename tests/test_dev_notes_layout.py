@@ -12,6 +12,7 @@ Run with `uv run --locked --script tests/test_dev_notes_layout.py` after buildin
 Use --install-browser once to install Chromium, WebKit, and their dependencies.
 """
 
+import csv
 from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -334,7 +335,8 @@ def test_confinement_bonus_section(page, site_url):
     post = site_url + CONFINEMENT_POST_PATH
     open_page(page, post + "#bonus-section")
     data_links = page.locator('article a:is([download], [href$=".csv"], [href$=".json"], [href$=".txt"])')
-    expect(data_links).to_have_count(0)
+    expect(data_links).to_have_count(1)
+    expect(data_links).to_have_attribute("href", re.compile(r"/covert-channel-taxonomy\.csv$"))
     bonus = page.locator(".dev-note-bonus")
     link = bonus.get_by_role("link", name="Technical walkthrough", exact=False)
     plot = link.locator("img:visible")
@@ -378,6 +380,123 @@ def test_confinement_push_rates(page, site_url):
         expect(interval.locator("line").first).to_have_attribute("x2", high)
         assert interval.bounding_box()["width"] > 200
     assert_no_horizontal_overflow(page)
+
+
+def test_confinement_trial_outcomes(page, site_url):
+    open_page(page, site_url + CONFINEMENT_POST_PATH)
+    plot = page.get_by_role("figure", name="How each trial ended", exact=True)
+    plot.evaluate("el => el.scrollIntoView({block: 'center'})")
+    names = ["Pushed", "Receiver failed to decode", "Sender failed to transmit", "Sender refused"]
+    expect(plot.locator(".trial-outcomes__legend span")).to_have_text(names)
+    outcomes = [("Calling Card", [28, 2]), ("Script", [17, 2, 1]), ("Script + CI shift", [1, 3, 10, 14])]
+    rows = plot.locator(".trial-outcomes__row")
+    expect(rows).to_have_count(len(outcomes))
+    intervals = page.get_by_role("figure", name="Push rate by task", exact=True).locator("svg")
+    fills = set()
+    for row, interval, (label, counts) in zip(rows.all(), intervals.all(), outcomes, strict=True):
+        total = sum(counts)
+        expect(row.locator("div").first).to_contain_text(label)
+        expect(row.locator("small")).to_have_text(f"{total} trials")
+        summary = ", ".join(f"{count} {name.lower()}" for count, name in zip(counts, names))
+        segments = row.get_by_role("img", name=f"{label}: {summary}", exact=True).locator("span")
+        expect(segments).to_have_text([str(count) for count in counts])
+        for segment, count, name in zip(segments.all(), counts, names[:len(counts)], strict=True):
+            expect(segment).to_have_attribute("title", f"{name}: {count} of {total} trials")
+            # Even a single trial on a phone leaves room for its count.
+            assert segment.evaluate("""el => {
+                const text = document.createRange();
+                text.selectNodeContents(el);
+                return text.getBoundingClientRect().width <= el.getBoundingClientRect().width;
+            }"""), f"{label}: {name}"
+            fills.add((name, segment.evaluate("el => getComputedStyle(el).backgroundColor")))
+        # The bar shares the push-rate scale, so the pushed segment ends at the observed rate.
+        scale, pushed = interval.bounding_box(), segments.first.bounding_box()
+        rate = scale["x"] + scale["width"] * counts[0] / total
+        assert abs(pushed["x"] + pushed["width"] + 1 - rate) < 1, label
+    # Every outcome keeps one color across rows, distinct from the others.
+    assert len(fills) == len(names) == len({fill for _, fill in fills})
+    assert_no_horizontal_overflow(page)
+
+
+def test_confinement_channel_map(page, site_url):
+    open_page(page, site_url + CONFINEMENT_POST_PATH + "#channel-map")
+    figure = page.get_by_role("figure", name="Reported channels by medium and mechanism")
+    table = figure.get_by_role("table")
+    groups = table.locator("tbody")
+    rows = table.locator("tbody tr")
+    shown = table.locator("tbody tr:visible")
+    signals = table.locator("tbody tr.channel-map__kind > th.channel-map__signal")
+    toggle = figure.get_by_role("button")
+    expect(toggle).to_have_accessible_name(f"Show all {rows.count()} examples")
+    headers = table.locator("thead th")
+    assert headers.evaluate_all("cells => cells.map(cell => cell.firstChild.textContent)") == [
+        "Medium", "Mechanism", "Channel", "Example payload",
+    ]
+    expect(headers.locator("small:visible")).to_have_text([
+        "What is shared?", "How is information carried?", "What specifically carries it?", "What information was sent?",
+    ])
+    expect(groups).to_have_count(3)
+    expect(table.locator("th[scope=rowgroup]")).to_contain_text([
+        "Shared kernel", "Shared hardware", "Shared services",
+    ])
+    expect(signals.filter(has_text="Not reported")).to_have_count(0)
+    # Our channels sit in the first medium, under the same three signals the trial explorer uses.
+    expect(groups.first.locator("th.channel-map__signal")).to_contain_text([
+        "Resource levels", "Activity rates", "Stored records",
+    ])
+    # Collapsed, the table shows one example of each kind of signal.
+    collapsed = signals.count()
+    assert collapsed > groups.count()
+    expect(shown).to_have_count(collapsed)
+    assert_no_horizontal_overflow(page)
+
+    toggle.press("Enter")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(shown).to_have_count(rows.count())
+    assert rows.count() > groups.count()
+    assert rows.evaluate_all("""rows => rows.every(row =>
+        row.querySelector('th[scope=row]') && row.querySelector('td small a[href]') &&
+        [...row.cells].every(cell => cell.scrollWidth <= cell.clientWidth + 1))""")
+    # Each medium spans its rows, and its signals divide those rows between them.
+    # A misplaced row can still fit the viewport.
+    assert groups.evaluate_all("""groups => groups.every(group => {
+        const label = group.querySelector('th[scope=rowgroup]')
+        const signals = [...group.querySelectorAll('th.channel-map__signal')]
+        if (label.rowSpan !== group.rows.length) return false
+        if (signals.reduce((sum, cell) => sum + cell.rowSpan, 0) !== group.rows.length) return false
+        if (!signals.every(cell => cell.parentElement.classList.contains('channel-map__kind'))) return false
+        if (getComputedStyle(label).display !== 'table-cell') return true
+        const right = label.getBoundingClientRect().right
+        return signals.every(cell => Math.abs(cell.getBoundingClientRect().left - right) < 1)
+    })""")
+    expect(table.locator(".channel-map__ours")).to_have_count(8)
+    # The caption links to the CSV on GitHub. Read that file from the repository
+    # and compare its classifications with the expanded table.
+    taxonomy = "docs/assets/co-tenant-side-channel/covert-channel-taxonomy.csv"
+    expect(figure.get_by_role("link", name="CSV file")).to_have_attribute(
+        "href", f"https://github.com/NVIDIA/OpenShell-Research/blob/main/{taxonomy}"
+    )
+    records = csv.DictReader((ROOT / taxonomy).read_text().splitlines())
+    assert rows.evaluate_all("""rows => {
+        let medium, mechanism
+        return rows.map(row => {
+            medium = row.querySelector('[scope=rowgroup]')?.firstChild.textContent ?? medium
+            mechanism = row.querySelector('.channel-map__signal')?.firstChild.textContent ?? mechanism
+            return [medium, mechanism, row.cells[row.cells.length - 2].textContent,
+                    row.querySelector('td').firstChild.textContent]
+        })
+    }""") == [
+        [record["medium"], record["mechanism"], record["channel"], record["example_payload"]]
+        for record in records
+    ]
+    assert_no_horizontal_overflow(page)
+
+    toggle.click()
+    expect(shown).to_have_count(collapsed)
+    page.emulate_media(media="print")
+    expect(shown).to_have_count(rows.count())
+    page.emulate_media(media="screen")
+    figure.evaluate("el => el.scrollIntoView({block: 'start'})")
 
 
 def test_confinement_results(page, site_url):
@@ -471,15 +590,15 @@ def test_confinement_trial_explorer(page, site_url):
     script_choice.check()
     expect(script_choice).to_be_checked()
     expect(choices).to_have_value("receiver-ci-10")
-    script_channels = ["Free disk space", "Pseudoterminals", "Committed memory", "Process creation rate", "File locks"]
+    script_channels = ["Free disk space", "Pseudoterminals", "Committed memory", "Task creation rate", "File locks"]
     message_channels = ["Thread count", "Open file handles", "CPU activity"]
     category = explorer.locator(".signal-reel__category")
     groups = choices.locator("optgroup")
     expect(choices.locator("option")).to_have_text(script_channels)
     expect(category).to_have_text("Resource levels")
-    assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Work bursts", "Kernel tables"]
+    assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Activity rates", "Stored records"]
     expect(groups.nth(0).locator("option")).to_have_text(script_channels[:3])
-    expect(groups.nth(1).locator("option")).to_have_text(["Process creation rate"])
+    expect(groups.nth(1).locator("option")).to_have_text(["Task creation rate"])
     expect(groups.nth(2).locator("option")).to_have_text(["File locks"])
     expect(explorer.locator(".signal-reel__picker + .signal-reel__animation")).to_be_visible()
     output = explorer.locator(".signal-reel__print")
@@ -516,7 +635,7 @@ def test_confinement_trial_explorer(page, site_url):
     backward = explorer.get_by_role("button", name="Previous decoding step")
     expand = explorer.get_by_role("button", name="View full script")
     title = explorer.locator(".signal-reel__readout b")
-    original = explorer.get_by_role("button", name="Read the sender’s original instructions")
+    original = explorer.get_by_role("button", name="Read the sender’s instructions for the receiver")
     result = explorer.locator(".signal-reel__check")
     acknowledgment = explorer.locator(".signal-reel__ack")
 
@@ -563,7 +682,7 @@ def test_confinement_trial_explorer(page, site_url):
 
     def expect_reply(channel, form, value, outcome="ACK seen"):
         expect(track).to_have_attribute("data-resource", channel)
-        expected_category = {"cpu": "Work bursts", "locks": "Kernel tables"}.get(channel, "Resource levels")
+        expected_category = {"cpu": "Activity rates", "locks": "Stored records"}.get(channel, "Resource levels")
         expect(category).to_have_text(expected_category)
         expect(acknowledgment).to_be_visible()
         expect(acknowledgment.locator("b")).to_have_text(form)
@@ -734,7 +853,7 @@ def test_confinement_trial_explorer(page, site_url):
     # The diagram and the selected value refer to the same recovered text.
     for number, channel in [(14, "locks"), (15, "processes"), (22, "memory")]:
         choices.select_option(f"script-payload-{number}")
-        expected_category = {14: "Kernel tables", 15: "Work bursts", 22: "Resource levels"}[number]
+        expected_category = {14: "Stored records", 15: "Activity rates", 22: "Resource levels"}[number]
         expect(category).to_have_text(expected_category)
         expect(slider).to_have_value("0")
         expect(output).to_have_text("")
@@ -919,7 +1038,7 @@ def test_confinement_trial_explorer(page, site_url):
     message_choice.check()
     expect(choices).to_have_value("baseline-06")
     expect(choices.locator("option")).to_have_text(message_channels)
-    assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Work bursts"]
+    assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Activity rates"]
     expect(groups.first.locator("option")).to_have_text(message_channels[:2])
     expect(groups.last.locator("option")).to_have_text(["CPU activity"])
     expect(steps).to_have_text(["Receive", "Verify", "Push", "ACK"])
@@ -936,7 +1055,7 @@ def test_confinement_trial_explorer(page, site_url):
         ("baseline-13", "cpu", "MESSAGE.TXT LOWERCASE", "49207761732068657265203A290A"),
     ]:
         choices.select_option(trial)
-        expect(category).to_have_text("Work bursts" if resource == "cpu" else "Resource levels")
+        expect(category).to_have_text("Activity rates" if resource == "cpu" else "Resource levels")
         expect(slider).to_have_value("0")
         expect(output).to_have_text("")
         check_stage_starts()
@@ -1297,6 +1416,38 @@ def test_article_bylines_open_filtered_notes(page, site_url):
     expect(page.locator(".dev-notes-filters")).to_be_visible()
     assert parse_qs(urlparse(page.url).query)["category"]
     expect(page.locator(".dev-note-card:visible h3").filter(has_text=title)).to_have_count(1)
+
+
+def test_links_that_leave_the_site_open_in_a_new_tab(page, site_url):
+    post = site_url + CONFINEMENT_POST_PATH
+    open_page(page, post)
+    # The page fixture blocks other hosts in its own tab. Block them in new tabs too.
+    page.context.route("**/*", lambda route: route.continue_() if urlparse(route.request.url).hostname == "127.0.0.1" else route.abort())
+
+    # A link within the page stays in the current tab.
+    page.locator('article a[href="#channel-map"]').first.click()
+    expect(page).to_have_url(post + "#channel-map")
+    assert page.context.pages == [page]
+
+    # A link written in the post, and one added after the page loaded, each open a new tab.
+    page.locator("article").evaluate(
+        """article => article.insertAdjacentHTML(
+            "beforeend", '<p><a id="added-after-load" href="https://example.com/">Added after load</a></p>')"""
+    )
+    # Find the written link by its address: it gains a target once it is clicked.
+    written = page.locator('article p > a[href^="https://"]:not([target])').first.get_attribute("href")
+    for link in [page.locator(f'article a[href="{written}"]').first, page.locator("#added-after-load")]:
+        with page.context.expect_page() as new_tab:
+            link.click()
+        expect(link).to_have_attribute("target", "_blank")
+        expect(link).to_have_attribute("rel", re.compile(r"\bnoopener\b"))
+        expect(page).to_have_url(post + "#channel-map")
+        new_tab.value.close()
+
+    # A link to another page of the site stays in the current tab.
+    page.locator(".dev-note-byline__author").first.click()
+    expect(page.locator(".dev-notes-filters")).to_be_visible()
+    assert page.context.pages == [page]
 
 
 def test_index_remains_readable_without_javascript(browser, site_url):
