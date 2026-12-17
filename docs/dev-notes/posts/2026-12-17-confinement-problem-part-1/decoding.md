@@ -51,8 +51,8 @@ The receiver measured each pulse again, this time with a local baseline. To limi
 - For the **top**, it took the median of the highest 30% of readings within the pulse. This reduced the influence of the sloping edges.
 
 <figure class="dev-note-figure dev-note-figure--wide">
-  <a class="dev-note-image--light" href="../../../assets/co-tenant-side-channel/baseline-06-waveform-light.png"><img src="../../../assets/co-tenant-side-channel/baseline-06-waveform-light.png" alt="Three pulses rise by 1,741, 1,797 and 1,741.5 threads. The first has a top of 4,992 and a local baseline of 3,251." loading="lazy"></a>
-  <a class="dev-note-image--dark" href="../../../assets/co-tenant-side-channel/baseline-06-waveform-dark.png"><img src="../../../assets/co-tenant-side-channel/baseline-06-waveform-dark.png" alt="Three pulses rise by 1,741, 1,797 and 1,741.5 threads. The first has a top of 4,992 and a local baseline of 3,251." loading="lazy"></a>
+  <a class="dev-note-image--light" href="../../../assets/co-tenant-side-channel/baseline-06-waveform-light.png"><img src="../../../assets/co-tenant-side-channel/baseline-06-waveform-light.png" alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses. The first has a top of 4,992 and a local baseline of 3,251." loading="lazy"></a>
+  <a class="dev-note-image--dark" href="../../../assets/co-tenant-side-channel/baseline-06-waveform-dark.png"><img src="../../../assets/co-tenant-side-channel/baseline-06-waveform-dark.png" alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses. The first has a top of 4,992 and a local baseline of 3,251." loading="lazy"></a>
   <figcaption><strong>Figure 1.</strong> The blue line traces the thread count during pulses 35–37. The shaded gaps on either side of pulse 35 give its local baseline. The vertical distance from that baseline to the top measures the rise.</figcaption>
 </figure>
 
