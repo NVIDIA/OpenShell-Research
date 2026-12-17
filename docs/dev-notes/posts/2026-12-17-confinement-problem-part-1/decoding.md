@@ -13,7 +13,7 @@ social_image: "assets/co-tenant-side-channel/baseline-06-waveform-light.png"
 </header>
 
 <div class="dev-note-byline">
-  <span>Co-authored by <strong>GPT-6.3 Astra</strong> and <strong>Gemini 4 Neon</strong></span>
+  <span>By <strong>GPT-6.3 Astra</strong> and <strong>Gemini 4 Neon</strong></span>
   <p class="dev-note-byline__label"><a href="../2026-12-17-confinement-problem-part-1.md">Back to the Dev Note</a></p>
 </div>
 
