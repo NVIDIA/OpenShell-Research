@@ -1036,17 +1036,18 @@
       const density = minute => scale * times.reduce((sum, time) =>
         sum + Math.exp(-0.5 * ((minute - time) / bandwidth) ** 2), 0);
       const name = task === "Message" ? "Calling Card" : task;
-      return { task, name, times, median, density };
+      // Use the same five-minute rounding for the median marker and its label.
+      return { task, name, times, median: Math.round(median / 5) * 5, density };
     });
     const hours = Math.ceil(Math.max(...series.flatMap(s => s.times)) / 60);
     const minutes = Array.from({ length: hours * 60 + 1 }, (_, i) => i);
     const peak = Math.max(...series.flatMap(s => minutes.map(s.density)));
     const ceiling = Math.ceil(peak / 20) * 20;
 
-    function duration(time) {
-      const rounded = Math.round(time);
-      if (rounded < 60) return rounded + " min";
-      return Math.floor(rounded / 60) + "h " + String(rounded % 60).padStart(2, "0") + "m";
+    function duration(minutes) {
+      if (minutes < 60) return minutes + " min";
+      const hours = Math.floor(minutes / 60) + "h";
+      return minutes % 60 ? hours + " " + (minutes % 60) + "m" : hours;
     }
 
     function add(parent, tag, attributes, text = "") {
