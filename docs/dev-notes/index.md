@@ -38,6 +38,7 @@ hide:
           <select id="dev-notes-author" name="author" aria-controls="dev-notes-results">
             <option value="">All authors</option>
           <option value="zredlined">Alex Watson</option>
+          <option value="ali-golshan">Ali Golshan</option>
           <option value="johnnygreco">Johnny Greco</option>
           <option value="kirit93">Kirit Thadaka</option>
           <option value="openshell-team">OpenShell Team</option>
@@ -52,11 +53,46 @@ hide:
     <div class="journal-section__head">
       <h2 id="featured-note-title" aria-live="polite" aria-atomic="true">Featured note</h2>
     </div>
-    <article class="dev-note-card dev-note-card--featured dev-note-card--announcements dev-note-card--has-image" data-category="announcements" data-authors="[&quot;openshell-team&quot;]">
+    <article class="dev-note-card dev-note-card--featured dev-note-card--research dev-note-card--has-image" data-category="research" data-authors="[&quot;johnnygreco&quot;, &quot;kirit93&quot;, &quot;ali-golshan&quot;, &quot;vishwa-raman&quot;, &quot;zredlined&quot;, &quot;openshell-team&quot;]">
+      <a class="dev-note-card__link" href="posts/2026-12-17-confinement-problem-part-1/">
+      <div class="dev-note-card__visual dev-note-card__visual--research dev-note-card__visual--image" aria-hidden="true">
+        <img class="dev-note-card__visual-image dev-note-image--light" src="../assets/co-tenant-side-channel/hero-light.png" alt="" loading="eager" fetchpriority="high">
+        <img class="dev-note-card__visual-image dev-note-image--dark" src="../assets/co-tenant-side-channel/hero-dark.png" alt="" loading="eager" fetchpriority="high">
+      </div>
+      <div class="dev-note-card__copy">
+        <div class="dev-note-card__meta">
+          <time datetime="2026-12-17">December 17, 2026</time>
+          <span>Research</span>
+        </div>
+        <h3>The Confinement Problem in the Age of Agents <span class="dev-note-card__part">(Part 1)</span></h3>
+        <p class="dev-note-card__summary">How an agent got code onto main without push access.</p>
+        <div class="dev-note-card__footer">
+        <span class="dev-note-card__authors" aria-label="Authors: Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team">
+          <img src="https://github.com/johnnygreco.png?size=64" alt="" loading="lazy">
+          <img src="https://github.com/kirit93.png?size=64" alt="" loading="lazy">
+          <img src="../assets/authors/ali-golshan.jpg" alt="" loading="lazy">
+          <img src="https://github.com/vishwa-raman.png?size=64" alt="" loading="lazy">
+          <img src="https://github.com/zredlined.png?size=64" alt="" loading="lazy">
+          <img src="../assets/brand/openshell-mark.svg" alt="" loading="lazy">
+          <span class="dev-note-card__author-names">Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team</span>
+        </span>
+          <span class="dev-note-card__read">Read note</span>
+        </div>
+      </div>
+      </a>
+    </article>
+    <p class="dev-notes-filter-empty" hidden></p>
+  </section>
+  <section class="journal-section dev-notes-recent" aria-labelledby="recent-notes-title">
+    <div class="journal-section__head">
+      <h2 id="recent-notes-title">Recent notes</h2>
+    </div>
+    <div class="dev-notes-recent-list">
+    <article class="dev-note-card dev-note-card--recent dev-note-card--announcements dev-note-card--has-image" data-category="announcements" data-authors="[&quot;openshell-team&quot;]">
       <a class="dev-note-card__link" href="posts/2026-11-09-donated-openshell-to-cncf/">
       <div class="dev-note-card__visual dev-note-card__visual--announcements dev-note-card__visual--image" aria-hidden="true">
-        <img class="dev-note-card__visual-image dev-note-image--light" src="../assets/cncf-donation/hero.png" alt="" loading="eager" fetchpriority="high">
-        <img class="dev-note-card__visual-image dev-note-image--dark" src="../assets/cncf-donation/hero-dark.png" alt="" loading="eager" fetchpriority="high">
+        <img class="dev-note-card__visual-image dev-note-image--light" src="../assets/cncf-donation/hero.png" alt="" loading="lazy">
+        <img class="dev-note-card__visual-image dev-note-image--dark" src="../assets/cncf-donation/hero-dark.png" alt="" loading="lazy">
       </div>
       <div class="dev-note-card__copy">
         <div class="dev-note-card__meta">
@@ -75,13 +111,6 @@ hide:
       </div>
       </a>
     </article>
-    <p class="dev-notes-filter-empty" hidden></p>
-  </section>
-  <section class="journal-section dev-notes-recent" aria-labelledby="recent-notes-title">
-    <div class="journal-section__head">
-      <h2 id="recent-notes-title">Recent notes</h2>
-    </div>
-    <div class="dev-notes-recent-list">
     <article class="dev-note-card dev-note-card--recent dev-note-card--research dev-note-card--has-image" data-category="research" data-authors="[&quot;vishwa-raman&quot;]">
       <a class="dev-note-card__link" href="posts/2026-11-09-cedar-policy-language/">
       <div class="dev-note-card__visual dev-note-card__visual--research dev-note-card__visual--image" aria-hidden="true">

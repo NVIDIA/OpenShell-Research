@@ -13,12 +13,14 @@ site_dir = "site"
 extra_css = [
   "stylesheets/dev-notes.css",
   "stylesheets/documentation.css",
-  "stylesheets/pi-traces.css"
+  "stylesheets/pi-traces.css",
+  "stylesheets/signal-reel.css"
 ]
 extra_javascript = [
   "javascripts/navigation-drawer.js",
   "javascripts/dev-notes.js",
   "javascripts/pi-traces.js",
+  "javascripts/signal-reel.js",
   "javascripts/mathjax.js",
   "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"
 ]
@@ -27,6 +29,7 @@ nav = [
     "dev-notes/index.md",
     {"Posts" = [
       # dev-notes:nav:start
+      {"The Confinement Problem in the Age of Agents (Part 1)" = "dev-notes/posts/2026-12-17-confinement-problem-part-1.md"},
       {"OpenShell is now a CNCF Sandbox project" = "dev-notes/posts/2026-11-09-donated-openshell-to-cncf.md"},
       {"Cedar as the policy language in OpenShell" = "dev-notes/posts/2026-11-09-cedar-policy-language.md"},
       {"Protecting frontier agent workloads with OpenShell" = "dev-notes/posts/2026-11-06-protecting-frontier-agent-workloads.md"},
@@ -55,6 +58,11 @@ homepage = "."
 generator = false
 
 [project.extra.seo]
+# Public pages reached directly, outside the main navigation and next/previous links.
+pages_outside_nav = [
+  "",
+  "dev-notes/posts/2026-12-17-confinement-problem-part-1/decoding/"
+]
 # Keep internal instructions and legacy entry points available without indexing them.
 noindex_prefixes = ["development/", "projects/", "research/"]
 

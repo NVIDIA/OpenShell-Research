@@ -492,6 +492,162 @@ body {
   word-break: normal;
 }
 
+.md-typeset :is(.dev-note-table--compact, .footnote) .md-typeset__table {
+  width: 100%;
+}
+
+.md-typeset :is(.dev-note-table--compact, .footnote) table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+.md-typeset :is(.dev-note-table--compact, .footnote) table:not([class]) th {
+  min-width: 0;
+}
+
+.md-typeset .dev-note-table--compact table:not([class]) {
+  font-size: clamp(.7rem, 4vw, .8rem);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 36em) {
+  .md-typeset .dev-note-table--compact table:not([class]) :is(th, td) {
+    padding: .55rem .3rem;
+    vertical-align: middle;
+  }
+}
+
+.md-typeset .footnote table:not([class]) {
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+.md-typeset .footnote table:not([class]) :is(th, td) {
+  padding: .4em .5em;
+}
+
+/* Keep the point estimates and intervals on one scale at every width. */
+.md-typeset .push-rates {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: clamp(16px, 3vw, 32px);
+  width: 100%;
+  margin: 1.6em 0;
+  color: var(--openshell-ink);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset .push-rates > figcaption {
+  grid-column: 1 / -1;
+  margin: 0 0 .8em;
+  max-width: none;
+  font-size: 1em;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.push-rates__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  font-size: clamp(14px, 2.4cqi, 17px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.md-typeset .push-rates__row small {
+  display: block;
+  font-size: max(13px, .85em);
+  font-weight: 400;
+  color: var(--openshell-muted);
+  opacity: 1;
+}
+
+.push-rates__row strong {
+  font-size: 1.15em;
+  text-align: right;
+}
+
+.push-rates__row svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+  background: linear-gradient(to right, var(--openshell-rule) 1px, transparent 1px) 0 0 / 25% 100%;
+  box-shadow: 1px 0 var(--openshell-rule);
+  color: var(--openshell-accent);
+}
+
+.push-rates__row line {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.push-rates__row circle {
+  fill: currentColor;
+  stroke: var(--openshell-paper);
+  stroke-width: 2;
+}
+
+.push-rates__axis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--openshell-rule-strong);
+  font-size: 13px;
+  color: var(--openshell-muted);
+}
+
+.push-rates__axis span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.md-typeset .push-rates > p {
+  grid-column: 1 / -1;
+  margin: 1em 0 0;
+  color: var(--openshell-muted);
+  font-size: .82em;
+  line-height: 1.5;
+}
+
+@container (width < 490px) {
+  .push-rates__row {
+    grid-template-columns: 1fr auto;
+    column-gap: 4px;
+    padding-block: 4px;
+  }
+
+  .md-typeset .push-rates__row small {
+    display: inline;
+    margin-left: .65em;
+  }
+
+  .push-rates__row svg {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+    height: 42px;
+  }
+
+  .push-rates__row line:not(:first-of-type) { stroke-width: 2.5; }
+  .push-rates__row circle { r: 5.5px; }
+  .push-rates__axis {
+    grid-column: 1 / -1;
+    margin: -4px 16px 0;
+    font-size: 12px;
+  }
+}
+
 /* The theme appends subtitle metadata; sidebar links should show titles only. */
 .md-sidebar--primary .md-nav__link .md-ellipsis > br,
 .md-sidebar--primary .md-nav__link .md-ellipsis > small {
@@ -982,6 +1138,7 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
 }
 
 .dev-note-card--featured .dev-note-card__copy {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1020,6 +1177,12 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
   text-wrap: balance;
 }
 
+.dev-note-card__part {
+  font-size: 0.78em;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
 .md-typeset .dev-note-card__summary {
   margin: 0;
   color: var(--openshell-muted);
@@ -1038,6 +1201,12 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
   justify-content: space-between;
   gap: 1rem;
   margin-top: 1rem;
+}
+
+@container (max-width: 20rem) {
+  .dev-note-card--featured .dev-note-card__footer {
+    flex-wrap: wrap;
+  }
 }
 
 .dev-note-card__authors {
@@ -1062,11 +1231,10 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
 
 .dev-note-card__author-names {
   margin-left: 0.65rem;
-  overflow: hidden;
   color: var(--openshell-muted);
   font-size: 0.63rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .dev-note-card__read {
@@ -1280,7 +1448,8 @@ body:has(.dev-note-header) .md-main__inner {
 .md-content__inner:has(> .dev-note-byline) {
   position: relative;
   width: calc(100% - 2rem);
-  max-width: 74ch;
+  /* Chromium can size ch wider than the rendered system font's digits. */
+  max-width: min(74ch, 45em);
   margin-inline: auto;
   margin-top: 0.6rem;
   font-size: 0.9rem;
@@ -1300,6 +1469,21 @@ body:has(.dev-note-header) .md-main__inner {
   grid-template-rows: auto auto minmax(0, 1fr);
   /* Reserve room for the site header, breadcrumbs, and page gutters. */
   max-height: calc(100svh - var(--openshell-header-height) - 5rem);
+}
+
+.dev-note-header:has(> .dev-note-part) {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.md-typeset .dev-note-header > .dev-note-part {
+  margin: 0 0 0.45rem;
+  padding-inline-start: 0.55rem;
+  border-inline-start: 0.25rem solid var(--openshell-green);
+  color: var(--openshell-ink);
+  font: 700 1.05rem/1.05 var(--openshell-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .md-typeset .dev-note-header > h1 {
@@ -1427,7 +1611,7 @@ body:has(.dev-note-header) .md-main__inner {
 .dev-note-byline__authors {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 2.2rem;
+  gap: 1rem 1.7rem;
 }
 
 .md-typeset .dev-note-byline__author {
@@ -1547,13 +1731,6 @@ body:has(.dev-note-header) .md-main__inner {
     flex-wrap: wrap;
   }
 
-  .dev-note-card__author-names {
-    overflow: visible;
-    line-height: 1.3;
-    text-overflow: clip;
-    white-space: normal;
-  }
-
   .openshell-home-links {
     grid-template-columns: 1fr;
   }
@@ -1636,6 +1813,133 @@ body:has(.dev-note-header) .md-typeset .md-tags {
   display: none;
 }
 
+/* The walkthrough shares the compact preview format of the journal archive. */
+.md-typeset .dev-note-bonus {
+  --thumb-width: clamp(6rem, 23vw, 10rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: calc(var(--thumb-width) * 0.625 + 1.6rem);
+  margin-block: 1.8rem;
+  padding: 0.85rem 3.7rem 0.85rem calc(var(--thumb-width) + 1.9rem);
+  background: var(--openshell-paper-raised);
+  border: 1px solid var(--openshell-rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.8rem rgb(0 0 0 / 5%);
+}
+
+.md-typeset .dev-note-bonus h2 {
+  margin: 0;
+  scroll-margin-top: calc(var(--openshell-header-height) + 2.5rem);
+  color: var(--openshell-accent);
+  font: 600 0.61rem/1.3 var(--openshell-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.md-typeset .dev-note-bonus h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.3vw, 1.35rem);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.md-typeset .dev-note-bonus__link {
+  display: block;
+  text-decoration: none;
+}
+
+.dev-note-bonus__link::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  content: "";
+}
+
+.dev-note-bonus__link:focus-visible::before {
+  outline: 2px solid var(--openshell-accent);
+  outline-offset: 3px;
+}
+
+.dev-note-bonus img,
+.dev-note-bonus__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dev-note-bonus img {
+  left: 0.8rem;
+  width: var(--thumb-width);
+  height: auto;
+  border-radius: 0.45rem;
+  border: 1px solid var(--openshell-rule);
+}
+
+.dev-note-bonus__arrow {
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  background: var(--openshell-paper-deep);
+  border-radius: 50%;
+  color: var(--openshell-accent);
+  font: 1.1rem/1 var(--openshell-sans);
+}
+
+.dev-note-bonus__link:is(:hover, :focus-visible) .dev-note-bonus__arrow {
+  color: var(--openshell-paper-raised);
+  background: var(--openshell-accent);
+}
+
+.dev-note-bonus__resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.dev-note-bonus__resources a {
+  position: relative;
+}
+
+@media (max-width: 32rem) {
+  .md-typeset .dev-note-bonus {
+    --thumb-width: 26vw;
+    padding: 0.7rem;
+  }
+
+  .dev-note-bonus__preview {
+    position: relative;
+    padding-left: calc(var(--thumb-width) + 0.7rem);
+    min-height: calc(var(--thumb-width) * 0.625);
+    display: flex;
+    align-items: center;
+  }
+
+  .md-typeset .dev-note-bonus h3 {
+    font-size: 0.93rem;
+  }
+
+  .dev-note-bonus img {
+    left: 0;
+  }
+
+  .dev-note-bonus__arrow {
+    display: none;
+  }
+
+  .dev-note-bonus__resources {
+    margin-top: 0.25rem;
+    gap: 0.25rem 0.7rem;
+    font-size: 0.7rem;
+  }
+}
+
 /* Dev note figures and theme-specific images */
 body:not([data-md-color-scheme="slate"]) .dev-note-image--dark,
 body[data-md-color-scheme="slate"] .dev-note-image--light {
@@ -1665,9 +1969,64 @@ body[data-md-color-scheme="slate"] .dev-note-image--light {
   max-width: 960px;
 }
 
+body[data-md-color-scheme="slate"] .md-typeset .dev-note-figure .dev-note-image--dark img {
+  background: var(--openshell-paper-raised);
+  border-color: var(--openshell-rule);
+}
+
+.md-typeset div.arithmatex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.md-typeset mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+.dev-note-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  margin-block: 1.4rem;
+}
+
+.md-typeset .dev-note-delivery > p {
+  flex: 1 1 14rem;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.md-typeset .dev-note-figure--calling-card {
+  container-type: inline-size;
+  flex: 2.5 1 14rem;
+  min-width: 0;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.dev-note-figure--calling-card > a {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+/* Keep the sliver of desktop outside the GitHub window out of the inline view. */
+.md-typeset .dev-note-figure--calling-card img {
+  width: 101%;
+  max-width: none;
+  margin-left: -1%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .md-typeset .dev-note-figure--hero {
   display: grid;
-  grid-row: 3;
+  grid-row: -2;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   max-height: 28rem;
@@ -1691,6 +2050,26 @@ body[data-md-color-scheme="slate"] .dev-note-image--light {
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+.dev-note-figure--padded img {
+  --inset-x: 0.03;
+  --inset-y: 0.08;
+  object-view-box: inset(calc(100% * var(--inset-y)) calc(100% * var(--inset-x)));
+  /* Reserve the visible area before the browser decodes the image. */
+  aspect-ratio: auto
+    calc(attr(width type(<number>)) * (1 - 2 * var(--inset-x))) /
+    calc(attr(height type(<number>)) * (1 - 2 * var(--inset-y)));
+}
+
+@media (min-width: 60em) and (max-height: 51em) {
+  .md-typeset .dev-note-figure--padded {
+    margin-block: 0.4rem;
+  }
+
+  .md-typeset .dev-note-header:has(> .dev-note-figure--padded) > h1 {
+    margin-bottom: 0.45rem;
+  }
 }
 
 body:not([data-md-color-scheme="slate"]) .dev-note-card__visual:has(img[src$="/pi-admission/hero-light.png"]) {
@@ -1778,6 +2157,13 @@ body[data-md-color-scheme="slate"] .md-typeset .dev-note-figure--admission img {
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .dev-note-figure--calling-card figcaption {
+  margin-top: .5rem;
+  font-size: clamp(.55rem, 3.15cqi, .74rem);
+  letter-spacing: -.032em;
+  text-wrap: balance;
 }
 
 .md-typeset .dev-note-figure--bypass .dev-note-figure__viewport {

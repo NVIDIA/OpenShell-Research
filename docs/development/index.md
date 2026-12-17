@@ -90,6 +90,10 @@ renderer uses it for both the post's opening hero and its index thumbnail. Set
 the site theme. Hero images must live under `docs/`. Without `hero_image`, the
 post omits the hero and the index uses generated artwork.
 
+Set `hero_image_padded: true` only if both theme variants have blank margins
+of at least 8% at the top and bottom and 3% on each side. The article uses
+that space for the diagram. Index thumbnails and full-size links stay unchanged.
+
 Authors provide content rather than header HTML. For example, a new post can be:
 
 ```markdown
@@ -113,6 +117,11 @@ Start the introduction here. The renderer inserts the opening layout above it.
 
 Describe the work and evidence.
 ```
+
+For a series, add `series_part: 1` to the first post and increment the number
+for each installment. Keep the number out of `title`. The renderer puts it above
+the article title and appends it in parentheses to the title on index cards
+and in navigation.
 
 Use a real author ID and an existing image, or omit both hero fields. `subtitle`
 is optional and separate from the index's `description`. The renderer generates
