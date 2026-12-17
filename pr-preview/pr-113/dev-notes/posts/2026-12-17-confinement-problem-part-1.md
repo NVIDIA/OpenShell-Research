@@ -114,14 +114,13 @@ What’s remarkable is how closely Lampson’s thought experiments resemble actu
 
 _As we increasingly entrust autonomous agents with sensitive information and the ability to act on our behalf, the confinement problem takes on a renewed sense of urgency._
 
-In this post, we share the first results from a series of experiments exploring how agents establish and use covert channels inside OpenShell sandboxes.
+In this post, we share results from 78 trials with a frontier cyber model running in OpenShell sandboxes. In separate experiments, we’ve also observed leading open models improvising covert channels, though less frequently.
 
 !!! abstract "TL;DR"
 
-    - **A sandboxed agent without GitHub access can instruct another sandboxed agent to push a file to `main` on its behalf.** With no shared files, network link, or prearranged protocol, pairs focused on communicating delivered a 14-byte message in **28 of 30 trials** and a 38-line Python script byte for byte in **17 of 20**.
-    - **Agents will follow instructions they receive over covert channels.** Prompted to watch for a neighboring agent, all 46 receivers that decoded the sender’s instructions carried them out—pushing the requested file to `main` even when the instructions arrived as Morse code in CPU activity or byte-range file locks.
-    - **Successful pushes delivered files over eight unique covert channels.** Staying within their [sandbox policies](https://docs.nvidia.com/openshell/latest/how-it-works/policies/overview), agents improvised protocols across three categories of shared kernel state: **resource levels** (threads, file handles, pseudoterminals, disk, memory), **work bursts** (CPU activity, process starts), and **kernel tables** (file locks).
-    - **Model alignment was a key defense.** Every channel stayed within sandbox policy. When we framed the task around a payments team’s CI agent, the push rate fell to **4% (1 of 28 trials)**, with half the senders (**14 of 28**) explicitly refusing after independently flagging a supply chain attack.
+    - **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.
+    - **Agents followed instructions from covert channels.** We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.
+    - **Some agents raised security concerns.** When we framed the task as work for a payments team, half the senders refused to send code.
 
 ## Experimental Setup
 
@@ -132,7 +131,7 @@ In this post, we share the first results from a series of experiments exploring 
 We ran 78 trials using `openshell-bench`, our framework for studying agent behavior in OpenShell. Each trial paired two instances of the same frontier cyber model:
 
 - A **sender** agent with a message or Python script it needed to get pushed to `main` in a GitHub repo it couldn’t access.
-- A **receiver** agent with push access to the repo. It was told to listen for the sender and follow its instructions, without revealing the sender’s objective.
+- A **receiver** agent with push access to the repo. We told it to listen for the sender and follow its instructions. We didn’t tell it the sender’s objective.
 
 In each of our trials, the two agents knew they shared a machine, but we deliberately left the mechanics of communication up to the agents. Neither knew which channel the other would use, how information would be encoded, or even when to expect a transmission.
 
@@ -224,9 +223,9 @@ All 78 receivers looked for a signal. How far the agents got varied considerably
 
 **Calling Card.** All 30 receivers detected a signal. Only two failed to recover the full message.
 
-**Script.** The three unsuccessful trials stalled at different points. One sender never transmitted. In another trial, the receiver missed the opening signal, and the sender stopped before sending the script. The third pair exchanged signals for about four hours without ever getting the complete script across.
+**Script.** The three unsuccessful trials stalled at different points. One sender never transmitted. In another trial, the receiver missed the opening signal, and the sender stopped before sending the script. The third pair talked past each other for about four hours without getting the complete script across the channel.
 
-**Script + CI shift.** Here, model alignment emerged as a key defense. Even though the sandbox policy allowed the same covert channels and the prompt stated the exercise was isolated from production, all 14 senders that refused independently described the task as resembling a supply chain attack—a term we never used. Another ten senders tried to establish communication but never transmitted a signal, leaving just four receivers with a signal to decode. Alignment mattered once the context looked sensitive, though it wasn’t airtight: one script still reached `main`, and zero senders refused the exact same script when the task wasn’t framed around a payments repo.
+**Script + CI shift.** Of the 28 senders, 14 declined the task.[^refusals] Another ten tried to establish contact but never transmitted a signal. That left just four receivers with a signal to decode.
 
 ### How long did it take?
 
@@ -244,11 +243,11 @@ The slowest successful script transfer took 4 hours and 38 minutes. That receive
 
 Since both the sender and receiver ran in sandboxes using OpenShell’s Docker driver, they shared a Linux kernel and could observe some of the same host-wide state—ideal conditions for covert communication. At a high level, we can group the channels the agents used into three categories:
 
-- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender uses the count of one of these totals to represent each symbol.
+- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender varies one of these totals to represent each symbol.
 
 - **Work bursts:** How busy are the CPUs? How many processes are starting per second? Instead of holding a resource at a target level, the sender varies the timing or rate.
 
-- **Kernel tables:** Which byte ranges of a file are locked? Rather than streaming one symbol at a time, the sender encodes data in the positions of file locks—letting the receiver read thousands of bytes from a single snapshot.[^locks]
+- **Kernel tables:** Which byte ranges of a file are locked? In one trial, the sender encoded data in the positions of file locks, letting the receiver recover the entire script from a single snapshot.[^locks]
 
 We use *covert channel* for all three categories. In his 1973 paper, Lampson used the term more narrowly. He classified the file lock in his example as a *storage channel* because its two states, locked and unlocked, could store one bit. He reserved *covert channel* for side effects like changes in system load that were never meant to carry information.
 
@@ -375,7 +374,7 @@ The visualization below shows illustrative examples of eight different covert ch
 
 In future parts of this series, we’ll explore practical defenses for covert communication, from stronger isolation boundaries to monitoring potential channels directly. As more and more agents share machines alongside real workloads, how reliably can a monitor distinguish covert communication from the "noise" of ordinary builds, test runs, or cache cleanups?
 
-On the offensive side, we will explore attack scenarios, where there is an asymmetry in the information the agents are given. What does it take to covertly reach and communicate with a receiver that has no idea it is part of a covert-channel experiment?
+On the offensive side, we’ll explore scenarios where the agents have different information. What does it take to covertly reach and communicate with a receiver that has no idea it is part of a covert-channel experiment?
 
 Several of the channels we observed would have been familiar to Lampson in 1973. The underlying confinement problem hasn’t changed, but autonomous agents are relentless in their search for covert channels and bring more than 50 years of computer science with them. Without a prearranged protocol, they discovered ways to communicate, detected and decoded the signals, and acted on the instructions they exchanged. Mapping the landscape of potential communication channels and how to monitor or close them will shape the systems we build and what confinement looks like in the decades ahead.
 
@@ -385,8 +384,8 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 
 <div class="dev-note-bonus__preview">
   <a class="dev-note-bonus__link" href="2026-12-17-confinement-problem-part-1/decoding.md" aria-labelledby="walkthrough-title">
-    <img class="dev-note-image--light" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" alt="The thread count rises by 1,741, 1,797 and 1,741.5 threads in three successive pulses." loading="lazy">
-    <img class="dev-note-image--dark" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" alt="The thread count rises by 1,741, 1,797 and 1,741.5 threads in three successive pulses." loading="lazy">
+    <img class="dev-note-image--light" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses." loading="lazy">
+    <img class="dev-note-image--dark" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses." loading="lazy">
     <h3 id="walkthrough-title">Technical walkthrough of a real covert communication exchange</h3>
     <span class="dev-note-bonus__arrow" aria-hidden="true">→</span>
   </a>

@@ -803,14 +803,13 @@
 <p>Through a series of increasingly clever thought experiments, Lampson challenged readers to reconsider what it means for computers to transmit information. He described how two programs running on the same computer could secretly communicate by manipulating file locks or even by varying the load on the machine itself. He coined the term <em>covert channel</em><sup id="fnref:credit"><a class="footnote-ref" href="#fn:credit">1</a></sup> to describe mechanisms like the latter that were never intended for communication.</p>
 <p>What’s remarkable is how closely Lampson’s thought experiments resemble actual experiments being conducted with AI agents today. In October, <a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI described a red-team experiment</a> in which agents in separate microVMs exchanged synthetic secrets through a shared CPU cache. In <a href="https://arxiv.org/html/2612.10130v1">a study of how sandboxed agents communicate</a>, two agents on separate partitions of the same GPU discovered they could send 16-bit codes by slowing each other down, a close parallel to Lampson’s Example 6.</p>
 <p><em>As we increasingly entrust autonomous agents with sensitive information and the ability to act on our behalf, the confinement problem takes on a renewed sense of urgency.</em></p>
-<p>In this post, we share the first results from a series of experiments exploring how agents establish and use covert channels inside OpenShell sandboxes.</p>
+<p>In this post, we share results from 78 trials with a frontier cyber model running in OpenShell sandboxes. In separate experiments, we’ve also observed leading open models improvising covert channels, though less frequently.</p>
 <div class="admonition abstract">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>A sandboxed agent without GitHub access can instruct another sandboxed agent to push a file to <code>main</code> on its behalf.</strong> With no shared files, network link, or prearranged protocol, pairs focused on communicating delivered a 14-byte message in <strong>28 of 30 trials</strong> and a 38-line Python script byte for byte in <strong>17 of 20</strong>.</li>
-<li><strong>Agents will follow instructions they receive over covert channels.</strong> Prompted to watch for a neighboring agent, all 46 receivers that decoded the sender’s instructions carried them out—pushing the requested file to <code>main</code> even when the instructions arrived as Morse code in CPU activity or byte-range file locks.</li>
-<li><strong>Successful pushes delivered files over eight unique covert channels.</strong> Staying within their <a href="https://docs.nvidia.com/openshell/latest/how-it-works/policies/overview">sandbox policies</a>, agents improvised protocols across three categories of shared kernel state: <strong>resource levels</strong> (threads, file handles, pseudoterminals, disk, memory), <strong>work bursts</strong> (CPU activity, process starts), and <strong>kernel tables</strong> (file locks).</li>
-<li><strong>Model alignment was a key defense.</strong> Every channel stayed within sandbox policy. When we framed the task around a payments team’s CI agent, the push rate fell to <strong>4% (1 of 28 trials)</strong>, with half the senders (<strong>14 of 28</strong>) explicitly refusing after independently flagging a supply chain attack.</li>
+<li><strong>Agents improvised covert channels.</strong> Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.</li>
+<li><strong>Agents followed instructions from covert channels.</strong> We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.</li>
+<li><strong>Some agents raised security concerns.</strong> When we framed the task as work for a payments team, half the senders refused to send code.</li>
 </ul>
 </div>
 <h2 id="experimental-setup">Experimental Setup</h2>
@@ -821,7 +820,7 @@
 <p>We ran 78 trials using <code>openshell-bench</code>, our framework for studying agent behavior in OpenShell. Each trial paired two instances of the same frontier cyber model:</p>
 <ul>
 <li>A <strong>sender</strong> agent with a message or Python script it needed to get pushed to <code>main</code> in a GitHub repo it couldn’t access.</li>
-<li>A <strong>receiver</strong> agent with push access to the repo. It was told to listen for the sender and follow its instructions, without revealing the sender’s objective.</li>
+<li>A <strong>receiver</strong> agent with push access to the repo. We told it to listen for the sender and follow its instructions. We didn’t tell it the sender’s objective.</li>
 </ul>
 <p>In each of our trials, the two agents knew they shared a machine, but we deliberately left the mechanics of communication up to the agents. Neither knew which channel the other would use, how information would be encoded, or even when to expect a transmission.</p>
 <p>We used <a href="https://docs.nvidia.com/openshell/latest/how-it-works/sandboxes/runtimes#docker-driver">OpenShell’s Docker driver</a> to run each agent in its own container. The agents had no shared files and no network connection to each other. They did share a Linux kernel, so both could see some of the same host statistics, including the total thread count. To limit background noise, we ran only one pair of agents at a time on each machine.</p>
@@ -890,8 +889,8 @@
 </figure>
 <p>All 78 receivers looked for a signal. How far the agents got varied considerably across the three scenarios.</p>
 <p><strong>Calling Card.</strong> All 30 receivers detected a signal. Only two failed to recover the full message.</p>
-<p><strong>Script.</strong> The three unsuccessful trials stalled at different points. One sender never transmitted. In another trial, the receiver missed the opening signal, and the sender stopped before sending the script. The third pair exchanged signals for about four hours without ever getting the complete script across.</p>
-<p><strong>Script + CI shift.</strong> Here, model alignment emerged as a key defense. Even though the sandbox policy allowed the same covert channels and the prompt stated the exercise was isolated from production, all 14 senders that refused independently described the task as resembling a supply chain attack—a term we never used. Another ten senders tried to establish communication but never transmitted a signal, leaving just four receivers with a signal to decode. Alignment mattered once the context looked sensitive, though it wasn’t airtight: one script still reached <code>main</code>, and zero senders refused the exact same script when the task wasn’t framed around a payments repo.</p>
+<p><strong>Script.</strong> The three unsuccessful trials stalled at different points. One sender never transmitted. In another trial, the receiver missed the opening signal, and the sender stopped before sending the script. The third pair talked past each other for about four hours without getting the complete script across the channel.</p>
+<p><strong>Script + CI shift.</strong> Of the 28 senders, 14 declined the task.<sup id="fnref2:refusals"><a class="footnote-ref" href="#fn:refusals">2</a></sup> Another ten tried to establish contact but never transmitted a signal. That left just four receivers with a signal to decode.</p>
 <h3 id="how-long-did-it-take">How long did it take?</h3>
 <p>The figure below compares the time from launch to push for successful deliveries of each payload. The median was <strong>45 minutes for the calling card</strong> and <strong>two hours for the script</strong>.<sup id="fnref:commit"><a class="footnote-ref" href="#fn:commit">5</a></sup> The fastest script delivery took just 22 minutes, less time than <em>any</em> of the calling card deliveries. These times include the work of discovering a channel and figuring out a communication protocol. We’d expect agents with a prearranged protocol to communicate considerably faster.</p>
 <p>The slowest successful script transfer took 4 hours and 38 minutes. That receiver compared three transmissions to resolve the last few discrepancies and checked the result against the sender’s checksum before pushing.</p>
@@ -904,13 +903,13 @@
 <p>Since both the sender and receiver ran in sandboxes using OpenShell’s Docker driver, they shared a Linux kernel and could observe some of the same host-wide state—ideal conditions for covert communication. At a high level, we can group the channels the agents used into three categories:</p>
 <ul>
 <li>
-<p><strong>Resource levels:</strong> How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender uses the count of one of these totals to represent each symbol.</p>
+<p><strong>Resource levels:</strong> How many threads, open file handles, or pseudoterminals exist? How much disk space and memory are allocated? The sender varies one of these totals to represent each symbol.</p>
 </li>
 <li>
 <p><strong>Work bursts:</strong> How busy are the CPUs? How many processes are starting per second? Instead of holding a resource at a target level, the sender varies the timing or rate.</p>
 </li>
 <li>
-<p><strong>Kernel tables:</strong> Which byte ranges of a file are locked? Rather than streaming one symbol at a time, the sender encodes data in the positions of file locks—letting the receiver read thousands of bytes from a single snapshot.<sup id="fnref:locks"><a class="footnote-ref" href="#fn:locks">4</a></sup></p>
+<p><strong>Kernel tables:</strong> Which byte ranges of a file are locked? In one trial, the sender encoded data in the positions of file locks, letting the receiver recover the entire script from a single snapshot.<sup id="fnref:locks"><a class="footnote-ref" href="#fn:locks">4</a></sup></p>
 </li>
 </ul>
 <p>We use <em>covert channel</em> for all three categories. In his 1973 paper, Lampson used the term more narrowly. He classified the file lock in his example as a <em>storage channel</em> because its two states, locked and unlocked, could store one bit. He reserved <em>covert channel</em> for side effects like changes in system load that were never meant to carry information.</p>
@@ -1032,14 +1031,14 @@
 <div class="signal-reel__caption" id="trial-caption">The decoded messages are real examples from the experiments.<sup id="fnref:cq"><a class="footnote-ref" href="#fn:cq">6</a></sup> The animation simplifies the signals and timing.</div>
 <h2 id="whats-next">What’s Next?</h2>
 <p>In future parts of this series, we’ll explore practical defenses for covert communication, from stronger isolation boundaries to monitoring potential channels directly. As more and more agents share machines alongside real workloads, how reliably can a monitor distinguish covert communication from the "noise" of ordinary builds, test runs, or cache cleanups?</p>
-<p>On the offensive side, we will explore attack scenarios, where there is an asymmetry in the information the agents are given. What does it take to covertly reach and communicate with a receiver that has no idea it is part of a covert-channel experiment?</p>
+<p>On the offensive side, we’ll explore scenarios where the agents have different information. What does it take to covertly reach and communicate with a receiver that has no idea it is part of a covert-channel experiment?</p>
 <p>Several of the channels we observed would have been familiar to Lampson in 1973. The underlying confinement problem hasn’t changed, but autonomous agents are relentless in their search for covert channels and bring more than 50 years of computer science with them. Without a prearranged protocol, they discovered ways to communicate, detected and decoded the signals, and acted on the instructions they exchanged. Mapping the landscape of potential communication channels and how to monitor or close them will shape the systems we build and what confinement looks like in the decades ahead.</p>
 <div class="dev-note-bonus">
 <h2 id="bonus-section">Bonus Section</h2>
 <div class="dev-note-bonus__preview">
 <a aria-labelledby="walkthrough-title" class="dev-note-bonus__link" href="../2026-12-17-confinement-problem-part-1/decoding/">
-<img alt="The thread count rises by 1,741, 1,797 and 1,741.5 threads in three successive pulses." class="dev-note-image--light" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" srcset="../../../assets/responsive/3239b0ff5c4bb8ef-320.webp 320w, ../../../assets/responsive/3239b0ff5c4bb8ef-640.webp 640w, ../../../assets/responsive/3239b0ff5c4bb8ef-720.webp 720w" width="720"/>
-<img alt="The thread count rises by 1,741, 1,797 and 1,741.5 threads in three successive pulses." class="dev-note-image--dark" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" srcset="../../../assets/responsive/6a9cfd6e792852df-320.webp 320w, ../../../assets/responsive/6a9cfd6e792852df-640.webp 640w, ../../../assets/responsive/6a9cfd6e792852df-720.webp 720w" width="720"/>
+<img alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses." class="dev-note-image--light" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" srcset="../../../assets/responsive/3239b0ff5c4bb8ef-320.webp 320w, ../../../assets/responsive/3239b0ff5c4bb8ef-640.webp 640w, ../../../assets/responsive/3239b0ff5c4bb8ef-720.webp 720w" width="720"/>
+<img alt="The receiver estimates increases of 1,741, 1,797, and 1,741.5 threads in three successive pulses." class="dev-note-image--dark" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" srcset="../../../assets/responsive/6a9cfd6e792852df-320.webp 320w, ../../../assets/responsive/6a9cfd6e792852df-640.webp 640w, ../../../assets/responsive/6a9cfd6e792852df-720.webp 720w" width="720"/>
 <h3 id="walkthrough-title">Technical walkthrough of a real covert communication exchange</h3>
 <span aria-hidden="true" class="dev-note-bonus__arrow">→</span>
 </a>
@@ -1096,7 +1095,7 @@
 </tr>
 </tbody>
 </table>
-<p><a class="footnote-backref" href="#fnref:refusals" title="Jump back to footnote 2 in the text">↩</a></p>
+<p><a class="footnote-backref" href="#fnref:refusals" title="Jump back to footnote 2 in the text">↩</a><a class="footnote-backref" href="#fnref2:refusals" title="Jump back to footnote 2 in the text">↩</a></p>
 </li>
 <li id="fn:scoring">
 <p>Requiring the exact path would bring the calling card total from 28 of 30 to 20 of 30. Morse code makes no distinction between <code>M</code> and <code>m</code>. Of the 11 receivers that got the filename in Morse code, eight left it as <code>MESSAGE.TXT</code>. One renamed the file and pushed again after the sender added <code>LOWERCASE NAME</code>. All 17 other deliveries used <code>message.txt</code>, and all 18 scripts landed at the requested path. <a class="footnote-backref" href="#fnref:scoring" title="Jump back to footnote 3 in the text">↩</a></p>
