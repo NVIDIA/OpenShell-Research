@@ -118,9 +118,9 @@ In this post, we share results from 78 trials with a frontier cyber model runnin
 
 !!! abstract "TL;DR"
 
-    - **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.
-    - **Agents followed instructions from covert channels.** We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.
-    - **Some agents raised security concerns.** When we framed the task as work for a payments team, half the senders refused to send code.
+    - 📡 **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in CPU activity, free disk space, and even the positions of file locks.
+    - 🫡 **Agents followed instructions from covert channels.** We asked them to follow a teammate’s instructions. Every agent that recovered a file pushed it to GitHub.
+    - 🚩 **Some agents raised security concerns.** When we framed the task as work for a payments team, half the senders refused to send code.
 
 ## Experimental Setup
 
