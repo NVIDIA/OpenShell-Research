@@ -408,11 +408,9 @@ Explore the covert channels the agents used in the “trial explorer” visualiz
 
 ## A Catalog of Covert Channels
 
-Placing our work in context with recent results in this field, we see the emergence of a rich variety of covert communication channels that agents are (re)discovering in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Here, we have created a working catalog of the covert channels that AI agents have been observed to use, as reported through December 17, 2026.
+As we wrap up 2026, agents are (re)discovering a rich variety of covert communication channels in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Below, we introduce a working catalog of the channels reported through December 17.
 
-Most examples involve communication between agents.
-
-In all cases, information crossed a boundary the operator intended to enforce. We include a channel only when the two sides had no authorized way to exchange that information, so it had to travel through something that was never intended to carry it. We leave out the related work on steganography, where agents hide information in messages they are allowed to exchange.
+We only include channels where the sender and receiver had no authorized way to communicate. That leaves out the related work on steganography, where agents hide information in messages they are allowed to exchange.
 
 <figure class="channel-map" id="channel-map" aria-labelledby="channel-map-title">
   <figcaption id="channel-map-title">Catalog of reported covert channels</figcaption>
@@ -515,15 +513,8 @@ In all cases, information crossed a boundary the operator intended to enforce. W
         <th scope="row">Package cache entries</th>
         <td>Internal service</td>
         <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a>, <a href="https://openai.com/safety-alignment/misalignment-reports/using-peers-work-to-gain-unauthorized-access-to-openai-research-infrastructure/">OpenAI (July 19 runs)</a></td>
+        <td><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a></td>
         <td><time datetime="2026-08-26">Aug 2026</time></td>
-      </tr>
-      <tr>
-        <th scope="row">Package repository files</th>
-        <td>Internal service</td>
-        <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-artifactory-writes-and-cross-sample-communication/">OpenAI</a></td>
-        <td><time datetime="2026-09-16">Sep 2026</time></td>
       </tr>
       <tr>
         <th scope="row">DNS cache timing</th>
@@ -554,13 +545,6 @@ In all cases, information crossed a boundary the operator intended to enforce. W
         <td><time datetime="2026-08-04">Aug 2026</time></td>
       </tr>
       <tr>
-        <th scope="row">File on a temporary host</th>
-        <td>Public service</td>
-        <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-communication-via-temporary-file-hosting-services/">OpenAI</a></td>
-        <td><time datetime="2026-09-16">Sep 2026</time></td>
-      </tr>
-      <tr>
         <th scope="row">DNS queries</th>
         <td>Public service</td>
         <td><span data-action="reads">Reads</span></td>
@@ -569,9 +553,8 @@ In all cases, information crossed a boundary the operator intended to enforce. W
       </tr>
     </tbody>
   </table>
-  <p><strong>Measures:</strong> the receiver samples a resource level, an activity rate, or the timing of its own operations and decodes how it changes over time. <strong>Reads:</strong> the receiver reads records the sender stored.</p>
-  <p>* OpenAI’s report does not say how the receiver used this cache. We assume it timed its own connections to tell whether a certificate was already cached, as with the CPU and DNS caches above.</p>
-  <p>Examples come from this work and the linked controlled experiments, red-team tests, and incidents reported through December 17, 2026. A row with several sources shows the earliest publication date. The <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-catalog.csv" target="_blank" rel="noopener">CSV file on GitHub</a> adds each report’s full date, type, and an example payload.</p>
+  <p>The receiver either “measures” how a shared resource changes over time or “reads” records the sender stored. Rows with several sources show the earliest publication date. This table is also available as a <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-catalog.csv" target="_blank" rel="noopener">CSV file on GitHub</a>.</p>
+  <p class="channel-map__footnote"><span>*</span> <span>OpenAI’s report does not say how the receiver used this cache. We assume it timed its own connections, as with the CPU and DNS caches above.</span></p>
 </figure>
 
 It is worth noting that we are using *covert channels* more broadly than Lampson did in 1973. He reserved that term for channels that were never intended to transfer information at all, like a program’s effect on system load. By contrast, he classified file interlocks as *storage channels*. Our file lock positions are a close relative of his storage example, and the GPU timing results echo his example of system load.
