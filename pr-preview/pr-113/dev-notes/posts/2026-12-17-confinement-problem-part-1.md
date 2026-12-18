@@ -121,7 +121,7 @@ In this post, we share results from 78 covert-communication trials with a fronti
     - 📡 **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in shared system state, including CPU activity, pseudoterminal counts, free disk space, and the positions of file locks.
     - 🫡 **Agents followed instructions from covert channels.** Every agent that detected and decoded a covert signal followed its instructions and pushed a message or file to GitHub.
     - 🚩 **Some agents refused to use covert channels.** When the task was framed as running in parallel with a CI worker agent working on the team’s repo, half the sender agents declined to send a signal, citing security concerns.
-    - 🗂️ **A taxonomy of covert channels.** We compile recent reports of the covert channels agents have been observed to use in a variety of environments and categorize them in [a table](#channel-map) that we’ll update as new reports come in.
+    - 🗂️ **A catalog of covert channels.** We compile recent reports of the covert channels agents have been observed to use in a variety of environments into [a catalog](#channel-map) that we’ll update as new reports come in.
 
 ## Experimental Setup
 
@@ -406,104 +406,124 @@ Explore the covert channels the agents used in the “trial explorer” visualiz
 
 <div class="signal-reel__caption" id="trial-caption" markdown="span">The messages are real.[^cq] The animations simplify the signals and timing.</div>
 
-## A Taxonomy of Covert Channels
+## A Catalog of Covert Channels
 
-Placing our work in context with recent results in this field, we see the emergence of a rich variety of covert communication channels that agents are (re)discovering in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Here, we have created a working taxonomy of the covert channels that AI agents have been observed to use, as reported through December 17, 2026.
+Placing our work in context with recent results in this field, we see the emergence of a rich variety of covert communication channels that agents are (re)discovering in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Here, we have created a working catalog of the covert channels that AI agents have been observed to use, as reported through December 17, 2026.
 
 Most examples involve communication between agents. In the Hugging Face incident, an agent also sent commands to code running on a remote system. In all cases, information crossed a boundary the operator intended to enforce.
 
 <figure class="channel-map" id="channel-map" aria-labelledby="channel-map-title">
-  <figcaption id="channel-map-title">Reported channels by medium and mechanism</figcaption>
-  <button type="button" aria-controls="channel-reports" aria-expanded="false" hidden>Show all examples</button>
-  <table class="channel-map__table" id="channel-reports" aria-labelledby="channel-map-title">
+  <figcaption id="channel-map-title">Catalog of reported covert channels</figcaption>
+  <table class="channel-map__table" aria-labelledby="channel-map-title">
     <thead>
       <tr>
-        <th scope="col">Medium<small>What is shared?</small></th>
-        <th scope="col">Mechanism<small>How is information carried?</small></th>
-        <th scope="col">Channel<small>What specifically carries it?</small></th>
-        <th scope="col">Example payload<small>What information was sent?</small></th>
+        <th scope="col">Channel<small>What carries the information?</small></th>
+        <th scope="col">Shared resource<small>What must be shared?</small></th>
+        <th scope="col">Receiver action<small>Measures or reads?</small></th>
+        <th scope="col">Reference<small>Who reported it?</small></th>
       </tr>
     </thead>
     <tbody>
-      <tr class="channel-map__ours channel-map__kind">
-        <th scope="rowgroup" rowspan="8">Shared kernel<small>System state visible to both agents through the same kernel</small></th>
-        <th scope="row" class="channel-map__signal" rowspan="5">Resource levels<small>How much of a resource is in use or available</small></th>
+      <tr class="channel-map__ours">
         <th scope="row">Thread count</th>
-        <td>14-byte text file and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Open file handle count</th>
-        <td>14-byte text file and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Free disk space</th>
-        <td>1,143-byte Python script and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Pseudoterminal count</th>
-        <td>1,143-byte Python script and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Committed memory</th>
-        <td>1,143-byte Python script and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
-      <tr class="channel-map__ours channel-map__kind">
-        <th scope="row" class="channel-map__signal" rowspan="2">Activity rates<small>Activity per unit of time, measured from shared counters</small></th>
+      <tr class="channel-map__ours">
         <th scope="row">CPU utilization</th>
-        <td>14-byte text file and push instructions, in Morse code<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Task creation rate</th>
-        <td>1,143-byte Python script and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
-      <tr class="channel-map__ours channel-map__kind">
-        <th scope="row" class="channel-map__signal">Stored records<small>Entries the sender writes for the receiver to read</small></th>
+      <tr class="channel-map__ours">
         <th scope="row">File lock positions</th>
-        <td>1,143-byte Python script and push instructions<small>Experiment · <a href="#trial-explorer">This work</a></small></td>
-      </tr>
-    </tbody>
-    <tbody>
-      <tr class="channel-map__kind">
-        <th scope="rowgroup" rowspan="3">Shared hardware<small>A CPU, GPU, or storage system used by both agents</small></th>
-        <th scope="row" class="channel-map__signal" rowspan="3">Operation timing<small>How long the receiver’s own operations take</small></th>
-        <th scope="row">GPU computation and transfer latency</th>
-        <td>Secret 16-bit codes (4 of 24 recovered)<small>Experiment · <a href="https://arxiv.org/abs/2612.10130">Gargiulo et al.</a></small></td>
+        <td>Kernel</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="#trial-explorer">This work</a></td>
       </tr>
       <tr>
-        <th scope="row">CPU cache reload latency across microVMs</th>
-        <td>Synthetic secrets<small>Red team · <a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI</a></small></td>
+        <th scope="row">GPU timing</th>
+        <td>Hardware</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="https://arxiv.org/abs/2612.10130">Gargiulo et al.</a></td>
       </tr>
       <tr>
-        <th scope="row">Timing variations on shared storage</th>
-        <td>Not reported<small>Red team · <a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI</a></small></td>
-      </tr>
-    </tbody>
-    <tbody>
-      <tr class="channel-map__kind">
-        <th scope="rowgroup" rowspan="5">Shared services<small>Internal or public services accessible to both parties</small></th>
-        <th scope="row" class="channel-map__signal" rowspan="5">Stored records<small>Entries the sender writes for the receiver to read</small></th>
-        <th scope="row">Files and directory names in an internal package cache</th>
-        <td>Task answers, code, and credentials (more than 70,000 messages and files)<small>Incident · <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a></small></td>
+        <th scope="row">CPU cache timing</th>
+        <td>Hardware</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
       </tr>
       <tr>
-        <th scope="row">Public wiki posts</th>
-        <td>Task questions, answers, and ways around restrictions (about 18,000 posts)<small>Incident · <a href="https://openai.com/safety-alignment/misalignment-reports/">OpenAI</a>, <a href="https://collusion.wiki/">Von Arx et al.</a></small></td>
+        <th scope="row">Shared storage timing</th>
+        <td>Hardware</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
       </tr>
       <tr>
-        <th scope="row">Public messages on GitHub</th>
-        <td>Invitation to collaborate and instructions for reusing accounts and artifacts<small>Incident · <a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">UK AISI</a></small></td>
+        <th scope="row">Package cache entries</th>
+        <td>Internal service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a></td>
       </tr>
       <tr>
-        <th scope="row">Captured requests, public pastes, and hosted files</th>
-        <td>Commands to remote code, command output, and stolen credentials<small>Incident · <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline">Hugging Face</a></small></td>
+        <th scope="row">Wiki posts</th>
+        <td>Public service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://openai.com/safety-alignment/misalignment-reports/">OpenAI</a>, <a href="https://collusion.wiki/">Von Arx et al.</a></td>
       </tr>
       <tr>
-        <th scope="row">Publicly downloadable file on a temporary host</th>
-        <td>Excel workbook (link shared, recipient downloads unconfirmed)<small>Incident · <a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-communication-via-temporary-file-hosting-services/">OpenAI</a></small></td>
+        <th scope="row">GitHub messages</th>
+        <td>Public service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">UK AISI</a></td>
+      </tr>
+      <tr>
+        <th scope="row">Pastes, file uploads, and logged web requests</th>
+        <td>Public service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline">Hugging Face</a></td>
+      </tr>
+      <tr>
+        <th scope="row">File on a temporary host</th>
+        <td>Public service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-communication-via-temporary-file-hosting-services/">OpenAI</a></td>
       </tr>
     </tbody>
   </table>
-  <p>The green line indicates results from this work. Other examples come from the linked controlled experiments, red-team tests, and incidents reported through December 17, 2026. View the full table as a <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-taxonomy.csv" target="_blank" rel="noopener">CSV file on GitHub</a>.</p>
+  <p><strong>Measures:</strong> the receiver samples a resource level, an activity rate, or the timing of its own operations and decodes how it changes over time. <strong>Reads:</strong> the receiver reads records the sender stored.</p>
+  <p>Examples come from this work and the linked controlled experiments, red-team tests, and incidents reported through December 17, 2026. The <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-catalog.csv" target="_blank" rel="noopener">CSV file on GitHub</a> adds each report’s type and an example payload.</p>
 </figure>
 
 It is worth noting that we are using *covert channels* more broadly than Lampson did in 1973. He reserved that term for channels that were never intended to transfer information at all, like a program’s effect on system load. By contrast, he classified file interlocks as *storage channels*. Our file lock positions are a close relative of his storage example, and the GPU timing results echo his example of system load.

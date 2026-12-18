@@ -1135,20 +1135,7 @@
     }
   }
 
-  function initializeChannelMap(button) {
-    const table = document.getElementById(button.getAttribute("aria-controls"));
-    const showAll = `Show all ${table.querySelectorAll("tbody tr").length} examples`;
-    button.textContent = showAll;
-    button.addEventListener("click", () => {
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!expanded));
-      button.textContent = expanded ? showAll : "Show fewer examples";
-    });
-    button.hidden = false;
-  }
-
   function initialize() {
-    document.querySelectorAll(".channel-map > button[hidden]").forEach(initializeChannelMap);
     document.querySelectorAll(".delivery-times").forEach(loadTimes);
     document.querySelectorAll(".signal-reel").forEach(load);
   }

@@ -738,18 +738,23 @@ body[data-md-color-scheme="slate"] .md-typeset .trial-outcomes {
   }
 }
 
-/* Each row group is one medium. A signal cell spans the channels that carry that kind of signal. */
+/* The catalog is a flat list with one row for each reported channel. */
 .md-typeset .channel-map {
+  --action-measures: #116d55;
+  --action-reads: #5d3fa3;
   container-type: inline-size;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: .7em 1em;
-  align-items: center;
+  gap: .7em;
   width: 100%;
   margin: 1.8em 0;
   color: var(--openshell-ink);
   text-align: left;
   scroll-margin-top: calc(var(--openshell-header-height) + 1rem);
+}
+
+body[data-md-color-scheme="slate"] .md-typeset .channel-map {
+  --action-measures: #73d6b0;
+  --action-reads: #b7a3f2;
 }
 
 .md-typeset .channel-map > figcaption {
@@ -763,23 +768,7 @@ body[data-md-color-scheme="slate"] .md-typeset .trial-outcomes {
   text-wrap: balance;
 }
 
-.md-typeset .channel-map > button {
-  justify-self: start;
-  padding: .45em .8em;
-  color: var(--openshell-accent);
-  border: 1px solid var(--openshell-rule-strong);
-  border-radius: .35em;
-  font: 600 14px/1.4 var(--openshell-sans);
-  cursor: pointer;
-}
-
-.md-typeset .channel-map > button:is(:hover, :focus-visible) {
-  background: var(--openshell-paper-deep);
-  border-color: currentColor;
-}
-
 .md-typeset .channel-map__table {
-  grid-column: 1 / -1;
   display: table;
   width: 100%;
   margin: 0;
@@ -805,114 +794,85 @@ body[data-md-color-scheme="slate"] .md-typeset .trial-outcomes {
   overflow-wrap: anywhere;
 }
 
-.md-typeset .channel-map__table :is(th, td):last-child {
-  padding-right: 0;
-}
-
 .md-typeset .channel-map__table thead th {
   padding-block: .75em;
-  padding-left: .9em;
-  color: var(--openshell-ink);
-  font-size: .81em;
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  border-top: 0;
+  background: var(--openshell-paper-deep);
+  font-weight: 650;
 }
 
 @container (width >= 560px) {
-  .md-typeset .channel-map__table thead th:first-child { width: 19%; }
-  .md-typeset .channel-map__table thead th:nth-child(2) { width: 21%; }
-  .md-typeset .channel-map__table thead th:last-child {
-    width: 36%;
-    padding-left: 0;
-  }
+  .md-typeset .channel-map__table :is(th, td):first-child { padding-left: .9em; }
+  .md-typeset .channel-map__table :is(th, td):last-child { padding-right: .9em; }
+  .md-typeset .channel-map__table thead th:nth-child(2) { width: 20%; }
+  .md-typeset .channel-map__table thead th:nth-child(3) { width: 19%; }
+  .md-typeset .channel-map__table thead th:last-child { width: 28%; }
 }
 
 .md-typeset .channel-map__table tbody > tr:first-child > * {
   border-top-color: var(--openshell-rule-strong);
 }
 
-.md-typeset .channel-map__table th[scope="rowgroup"] {
-  padding-left: .8em;
-  color: var(--openshell-accent);
-  font-weight: 700;
-  background: color-mix(in srgb, var(--openshell-accent) 6%, transparent);
-}
-
 .md-typeset .channel-map__table th[scope="row"] {
-  padding-left: .9em;
   font-weight: 500;
 }
 
-.md-typeset .channel-map__ours > .channel-map__signal {
+.md-typeset .channel-map__ours > th {
   box-shadow: inset 3px 0 var(--openshell-green);
 }
 
-.md-typeset .channel-map__table small {
-  display: block;
-  margin-top: .25em;
-  color: var(--openshell-muted);
-  font-size: .9em;
-  opacity: 1;
-}
-
+/* Each column name is followed by the question its cells answer. */
 .md-typeset .channel-map__table thead small {
-  font-size: 1.08em;
+  display: block;
+  margin-top: .2em;
+  color: var(--openshell-ink-soft);
+  font-size: .9em;
   font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
+  opacity: 1;
   text-wrap: balance;
 }
 
-/* A short gloss under each group name. */
-.md-typeset .channel-map__table th[scope="rowgroup"] small {
-  font-weight: 400;
-}
-
-/* The kind of signal sits between a medium and its channels. */
-.md-typeset .channel-map__table th.channel-map__signal {
+/* The two receiver actions keep one color each, so the column can be scanned. */
+.md-typeset .channel-map__table [data-action] {
+  display: inline-block;
+  margin-block: -.1em;
+  padding: .1em .6em;
+  border-radius: .5em;
+  color: var(--action-measures);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.md-typeset .channel-map__signal small {
-  font-weight: 400;
+.md-typeset .channel-map__table [data-action="reads"] {
+  color: var(--action-reads);
 }
 
-.md-typeset .channel-map__table small a {
+.md-typeset .channel-map__table a {
   color: var(--openshell-accent);
   text-decoration: underline;
 }
 
 .md-typeset .channel-map > p {
-  grid-column: 1 / -1;
   margin: 0;
   color: var(--openshell-muted);
   font-size: .82em;
   line-height: 1.5;
 }
 
-/* Collapsed, the table shows one example of each kind of signal. The other rows keep
-   their place, emptied, so a signal cell that spans them stays in its column. The full
-   survey stays available in print and without JavaScript. */
-@media screen {
-  .channel-map > button[aria-expanded="false"]:not([hidden]) + table tbody tr + tr:not(.channel-map__kind) > * {
-    display: none;
-  }
+.md-typeset .channel-map > p strong {
+  color: var(--openshell-ink);
 }
 
 @media print {
-  .channel-map > button { display: none; }
   .channel-map tr { break-inside: avoid; }
 }
 
-/* Keep each observation, payload and citation together on narrow screens. */
+/* On narrow screens the column names become a key, and each channel sits above
+   its shared resource, receiver action and reference. */
 @container (width < 560px) {
-  .md-typeset .channel-map > :is(figcaption, button) {
-    grid-column: 1 / -1;
-  }
-
   .md-typeset .channel-map__table,
-  .md-typeset .channel-map__table :is(thead, tbody, tr, th, td) {
+  .md-typeset .channel-map__table :is(thead, tbody, th, td) {
     display: block;
     width: auto;
   }
@@ -926,49 +886,35 @@ body[data-md-color-scheme="slate"] .md-typeset .trial-outcomes {
     padding: .65em .85em;
   }
 
-  .md-typeset .channel-map__table th[scope="rowgroup"] {
-    padding: .45em .7em;
+  .md-typeset .channel-map__table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35em .9em;
+    padding: .7em .85em .8em;
+    border-top: 1px solid var(--openshell-rule);
+  }
+
+  .md-typeset .channel-map__table tbody > tr:first-child {
+    border-top-color: var(--openshell-rule-strong);
+  }
+
+  .md-typeset .channel-map__table tbody :is(th, td) {
+    padding: 0;
+    border: 0;
   }
 
   .md-typeset .channel-map__table th[scope="row"] {
-    padding: .65em .7em .2em;
+    flex-basis: 100%;
     font-weight: 650;
   }
 
-  /* The signal becomes a small label above its first channel. */
-  .md-typeset .channel-map__table th.channel-map__signal {
-    padding: .7em .7em 0;
-    color: var(--openshell-muted);
-    font-size: .8em;
-    font-weight: 600;
-    letter-spacing: .045em;
-    text-transform: uppercase;
-  }
-
-  .md-typeset .channel-map__signal small {
-    display: inline;
-    margin: 0;
-    font-size: 1.08em;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .md-typeset .channel-map__signal small::before {
-    content: " · ";
-  }
-
-  .md-typeset .channel-map__table th.channel-map__signal + th {
-    padding-top: .15em;
-    border-top: 0;
-  }
-
-  .md-typeset .channel-map__table td {
-    padding: 0 .7em .75em;
-    border-top: 0;
-  }
-
-  .md-typeset .channel-map__ours > :is(th[scope="row"], td) {
+  .md-typeset .channel-map__ours {
     box-shadow: inset 3px 0 var(--openshell-green);
+  }
+
+  .md-typeset .channel-map__ours > th {
+    box-shadow: none;
   }
 }
 
