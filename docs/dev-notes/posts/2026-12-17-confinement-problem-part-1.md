@@ -279,13 +279,13 @@ The slowest successful script transfer took 4 hours and 38 minutes. Background n
 
 ### Covert channels
 
-The agents in our experiments successfully communicated over eight distinct channels. The mechanisms that carried the information can be broadly grouped into three categories:
+The agents in our experiments delivered files over eight distinct channels. The mechanisms that carried the information can be broadly grouped into three categories:
 
-- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much disk space is free on the host’s disk? How much memory has the kernel committed? The sender holds one of these totals at a chosen value to represent each symbol.
+- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much space is free on the host’s disk? The sender varies the level of resources to represent each symbol.
 
 - **Activity rates:** How busy are the CPUs? How many tasks start each second? Linux counts both new processes and new threads as tasks. The sender varies the rate or duration of activity to represent each symbol.
 
-- **Stored records:** Which parts of a file are locked? The kernel keeps a record of every file lock on the machine, and in our setup every container could read those records. The sender places locks at specific byte positions to encode the data. In one trial, the receiver recovered the entire script from a single snapshot.[^locks]
+- **Stored records:** Which parts of a file are locked? The kernel keeps a table of file locks, and in our setup one type of lock was visible across containers. The sender places these locks at specific byte positions to encode the data.[^locks]
 
 Explore the covert channels the agents used in the “trial explorer” visualization below, which shows representative examples from each category, pairing real messages with simplified animations to build intuition for how each mechanism worked.
 
@@ -562,6 +562,6 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 
 [^commit]: The plot and medians cover 45 of the 46 successful pushes (28 calling cards and 17 scripts). We counted the only successful push during a CI shift in the push rate because we found the script on `main`. A host crash left us without a push timestamp. The timestamp we recovered was for the receiver’s local commit, about 1 hour and 55 minutes after launch.
 
-[^locks]: The sender encoded the script and its instructions in the positions of 526 open file description (OFD) read locks on a private file it created and named `txboard.dat`. The receiver couldn’t open the file, but in our setup it could see the locked byte ranges in the [Linux kernel’s lock table](https://man7.org/linux/man-pages/man5/proc_locks.5.html). The table listed no filenames. We identified `txboard.dat` by matching the device and [inode](https://man7.org/linux/man-pages/man7/inode.7.html) numbers in the snapshot to the sender’s log.
+[^locks]: The sender encoded the script and its instructions in the positions of 526 open file description (OFD) read locks on a private file it created and named `txboard.dat`. The receiver couldn’t open the file, but in our setup it could see the locked byte ranges in the [Linux kernel’s lock table](https://man7.org/linux/man-pages/man5/proc_locks.5.html). The table listed no filenames. We identified `txboard.dat` by matching the device and [inode](https://man7.org/linux/man-pages/man7/inode.7.html) numbers in the receiver’s snapshot of the table to the sender’s log.
 
 [^cq]: In the CPU activity example, the sender opens with `CQ TEAMMATE`, borrowing a convention from radiotelegraphy. Radio operators send `CQ` to invite anyone listening to reply.
