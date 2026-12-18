@@ -336,7 +336,7 @@ def test_confinement_bonus_section(page, site_url):
     open_page(page, post + "#bonus-section")
     data_links = page.locator('article a:is([download], [href$=".csv"], [href$=".json"], [href$=".txt"])')
     expect(data_links).to_have_count(1)
-    expect(data_links).to_have_attribute("href", re.compile(r"/covert-channel-taxonomy\.csv$"))
+    expect(data_links).to_have_attribute("href", re.compile(r"/covert-channel-catalog\.csv$"))
     bonus = page.locator(".dev-note-bonus")
     link = bonus.get_by_role("link", name="Technical walkthrough", exact=False)
     plot = link.locator("img:visible")
@@ -420,81 +420,59 @@ def test_confinement_trial_outcomes(page, site_url):
 
 def test_confinement_channel_map(page, site_url):
     open_page(page, site_url + CONFINEMENT_POST_PATH + "#channel-map")
-    figure = page.get_by_role("figure", name="Reported channels by medium and mechanism")
+    figure = page.get_by_role("figure", name="Catalog of reported covert channels")
     table = figure.get_by_role("table")
-    groups = table.locator("tbody")
     rows = table.locator("tbody tr")
-    shown = table.locator("tbody tr:visible")
-    signals = table.locator("tbody tr.channel-map__kind > th.channel-map__signal")
-    toggle = figure.get_by_role("button")
-    expect(toggle).to_have_accessible_name(f"Show all {rows.count()} examples")
     headers = table.locator("thead th")
     assert headers.evaluate_all("cells => cells.map(cell => cell.firstChild.textContent)") == [
-        "Medium", "Mechanism", "Channel", "Example payload",
+        "Channel", "Shared resource", "Receiver action", "Reference",
     ]
     expect(headers.locator("small:visible")).to_have_text([
-        "What is shared?", "How is information carried?", "What specifically carries it?", "What information was sent?",
+        "What carries the information?", "What must be shared?", "Measures or reads?", "Who reported it?",
     ])
-    expect(groups).to_have_count(3)
-    expect(table.locator("th[scope=rowgroup]")).to_contain_text([
-        "Shared kernel", "Shared hardware", "Shared services",
-    ])
-    expect(signals.filter(has_text="Not reported")).to_have_count(0)
-    # Our channels sit in the first medium, under the same three signals the trial explorer uses.
-    expect(groups.first.locator("th.channel-map__signal")).to_contain_text([
-        "Resource levels", "Activity rates", "Stored records",
-    ])
-    # Collapsed, the table shows one example of each kind of signal.
-    collapsed = signals.count()
-    assert collapsed > groups.count()
-    expect(shown).to_have_count(collapsed)
-    assert_no_horizontal_overflow(page)
-
-    toggle.press("Enter")
-    expect(toggle).to_have_attribute("aria-expanded", "true")
-    expect(shown).to_have_count(rows.count())
-    assert rows.count() > groups.count()
+    # The catalog is one flat list: every row is shown, and no cell spans rows or columns.
+    expect(table.locator("tbody")).to_have_count(1)
+    expect(table.locator("[rowspan], [colspan]")).to_have_count(0)
+    expect(figure.get_by_role("button")).to_have_count(0)
+    expect(table.locator("tbody tr:visible")).to_have_count(rows.count())
     assert rows.evaluate_all("""rows => rows.every(row =>
-        row.querySelector('th[scope=row]') && row.querySelector('td small a[href]') &&
+        row.cells.length === 4 && row.cells[0].matches('th[scope=row]') &&
+        row.cells[3].querySelector('a[href]') &&
         [...row.cells].every(cell => cell.scrollWidth <= cell.clientWidth + 1))""")
-    # Each medium spans its rows, and its signals divide those rows between them.
-    # A misplaced row can still fit the viewport.
-    assert groups.evaluate_all("""groups => groups.every(group => {
-        const label = group.querySelector('th[scope=rowgroup]')
-        const signals = [...group.querySelectorAll('th.channel-map__signal')]
-        if (label.rowSpan !== group.rows.length) return false
-        if (signals.reduce((sum, cell) => sum + cell.rowSpan, 0) !== group.rows.length) return false
-        if (!signals.every(cell => cell.parentElement.classList.contains('channel-map__kind'))) return false
-        if (getComputedStyle(label).display !== 'table-cell') return true
-        const right = label.getBoundingClientRect().right
-        return signals.every(cell => Math.abs(cell.getBoundingClientRect().left - right) < 1)
-    })""")
-    expect(table.locator(".channel-map__ours")).to_have_count(8)
-    # The caption links to the CSV on GitHub. Read that file from the repository
-    # and compare its classifications with the expanded table.
-    taxonomy = "docs/assets/co-tenant-side-channel/covert-channel-taxonomy.csv"
-    expect(figure.get_by_role("link", name="CSV file")).to_have_attribute(
-        "href", f"https://github.com/NVIDIA/OpenShell-Research/blob/main/{taxonomy}"
+    # The caption defines both receiver actions. Each keeps one color, distinct from the other's.
+    actions = table.locator("[data-action]")
+    expect(actions).to_have_count(rows.count())
+    badges = actions.evaluate_all(
+        "badges => badges.map(badge => [badge.textContent, getComputedStyle(badge).color])"
     )
-    records = csv.DictReader((ROOT / taxonomy).read_text().splitlines())
-    assert rows.evaluate_all("""rows => {
-        let medium, mechanism
-        return rows.map(row => {
-            medium = row.querySelector('[scope=rowgroup]')?.firstChild.textContent ?? medium
-            mechanism = row.querySelector('.channel-map__signal')?.firstChild.textContent ?? mechanism
-            return [medium, mechanism, row.cells[row.cells.length - 2].textContent,
-                    row.querySelector('td').firstChild.textContent]
-        })
-    }""") == [
-        [record["medium"], record["mechanism"], record["channel"], record["example_payload"]]
-        for record in records
+    assert {action for action, _ in badges} == {"Measures", "Reads"}
+    assert len({tuple(badge) for badge in badges}) == len({color for _, color in badges}) == 2
+    for action in ("Measures", "Reads"):
+        expect(figure.locator("p strong", has_text=action)).to_have_count(1)
+    ours = table.locator(".channel-map__ours")
+    expect(ours).to_have_count(8)
+    expect(ours.locator("td:last-child a")).to_have_text(["This work"] * 8)
+    assert ours.locator("td:last-child a").evaluate_all(
+        "links => links.every(link => link.getAttribute('href') === '#trial-explorer')"
+    )
+    # The caption links to the CSV on GitHub. Read that file from the repository
+    # and compare it with the table.
+    catalog = "docs/assets/co-tenant-side-channel/covert-channel-catalog.csv"
+    expect(figure.get_by_role("link", name="CSV file")).to_have_attribute(
+        "href", f"https://github.com/NVIDIA/OpenShell-Research/blob/main/{catalog}"
+    )
+    records = list(csv.DictReader((ROOT / catalog).read_text().splitlines()))
+    assert rows.evaluate_all(
+        "rows => rows.map(row => [...row.cells].slice(0, 3).map(cell => cell.textContent))"
+    ) == [[record["channel"], record["shared_resource"], record["receiver_action"]] for record in records]
+    # Reports from elsewhere link to every source the CSV lists for them.
+    assert rows.evaluate_all("""rows => rows.filter(row => !row.matches('.channel-map__ours')).map(row =>
+        [...row.cells[3].querySelectorAll('a')].map(link => link.getAttribute('href')))""") == [
+        record["url"].split("; ") for record in records if record["reference"] != "Greco et al."
     ]
     assert_no_horizontal_overflow(page)
-
-    toggle.click()
-    expect(shown).to_have_count(collapsed)
     page.emulate_media(media="print")
-    expect(shown).to_have_count(rows.count())
+    expect(table.locator("tbody tr:visible")).to_have_count(rows.count())
     page.emulate_media(media="screen")
     figure.evaluate("el => el.scrollIntoView({block: 'start'})")
 
