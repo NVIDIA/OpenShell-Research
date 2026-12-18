@@ -30,7 +30,7 @@ nav = [
     "dev-notes/index.md",
     {"Posts" = [
       # dev-notes:nav:start
-      {"The Confinement Problem in the Age of Agents \u2013 Part 1" = "dev-notes/posts/2026-12-18-confinement-problem-part-1.md"},
+      {"The Confinement Problem in the Age of Agents – Part 1" = "dev-notes/posts/2026-12-18-confinement-problem-part-1.md"},
       {"OpenShell is now a CNCF Sandbox project" = "dev-notes/posts/2026-11-09-donated-openshell-to-cncf.md"},
       {"Cedar as the policy language in OpenShell" = "dev-notes/posts/2026-11-09-cedar-policy-language.md"},
       {"Protecting frontier agent workloads with OpenShell" = "dev-notes/posts/2026-11-06-protecting-frontier-agent-workloads.md"},

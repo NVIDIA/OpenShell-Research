@@ -433,7 +433,7 @@ def update_index(posts: list[dict[str, Any]]) -> None:
 
 
 def toml_string(value: str) -> str:
-    return json.dumps(value)
+    return json.dumps(value, ensure_ascii=False)
 
 
 def render_nav(posts: list[dict[str, Any]]) -> str:
