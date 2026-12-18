@@ -342,4 +342,4 @@ Both figures come from 6,508 samples recorded by the receiver. Before drawing ei
 uv run scripts/confinement-figures/plot_thread_counts.py --out docs/assets/co-tenant-side-channel
 ```
 
-[Return to The Confinement Problem in the Age of Agents (Part 1)](../2026-12-18-confinement-problem-part-1.md)
+[Return to The Confinement Problem in the Age of Agents – Part 1](../2026-12-18-confinement-problem-part-1.md)

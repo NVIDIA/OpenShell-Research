@@ -588,7 +588,7 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 ```bibtex
 @article{greco2026confinementagents-part1,
   author = {Johnny Greco and Kirit Thadaka and Ali Golshan and Vishwanath Raman and Alex Watson and {OpenShell Team}},
-  title = {The Confinement Problem in the Age of Agents (Part 1)},
+  title = {The Confinement Problem in the Age of Agents -- Part 1},
   journal = {OpenShell Research Dev Notes},
   year = {2026},
   month = {December},
