@@ -281,7 +281,7 @@ The slowest successful script transfer took 4 hours and 38 minutes. Background n
 
 The agents in our experiments delivered files over eight distinct channels. The mechanisms that carried the information can be broadly grouped into three categories:
 
-- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much space is free on the host’s disk? The sender varies the level of resources to represent each symbol.
+- **Resource levels:** How many threads, open file handles, or pseudoterminals exist? How much memory is reserved, or how much space is free on the host’s disk? The sender varies the level of resources to represent each symbol.
 
 - **Activity rates:** How busy are the CPUs? How many tasks start each second? Linux counts both new processes and new threads as tasks. The sender varies the rate or duration of activity to represent each symbol.
 
