@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      
       <url>
         <loc>https://nvidia.github.io/OpenShell-Research/</loc>
       </url>
       <url>
+        <loc>https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/decoding/</loc>
+      </url>
+      <url>
         <loc>https://nvidia.github.io/OpenShell-Research/dev-notes/</loc>
+      </url>
+      <url>
+        <loc>https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/</loc>
       </url>
       <url>
         <loc>https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-11-09-donated-openshell-to-cncf/</loc>

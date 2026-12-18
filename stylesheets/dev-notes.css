@@ -492,6 +492,451 @@ body {
   word-break: normal;
 }
 
+.md-typeset :is(.dev-note-table--compact, .footnote) .md-typeset__table {
+  width: 100%;
+}
+
+.md-typeset :is(.dev-note-table--compact, .footnote) table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+.md-typeset :is(.dev-note-table--compact, .footnote) table:not([class]) th {
+  min-width: 0;
+}
+
+.md-typeset .dev-note-table--compact table:not([class]) {
+  font-size: clamp(.7rem, 4vw, .8rem);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 36em) {
+  .md-typeset .dev-note-table--compact table:not([class]) :is(th, td) {
+    padding: .55rem .3rem;
+    vertical-align: middle;
+  }
+}
+
+.md-typeset .footnote table:not([class]) {
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+.md-typeset .footnote table:not([class]) :is(th, td) {
+  padding: .4em .5em;
+}
+
+/* Keep the point estimates, intervals, and trial outcomes on one scale at every width. */
+.md-typeset :is(.push-rates, .trial-outcomes) {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  column-gap: clamp(16px, 3vw, 32px);
+  width: 100%;
+  margin: 1.6em 0;
+  color: var(--openshell-ink);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset :is(.push-rates, .trial-outcomes) > figcaption {
+  grid-column: 1 / -1;
+  margin: 0 0 .8em;
+  max-width: none;
+  font-size: 1em;
+  font-weight: 700;
+  font-style: normal;
+}
+
+:is(.push-rates__row, .trial-outcomes__row) {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  font-size: clamp(14px, 2.4cqi, 17px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.md-typeset :is(.push-rates__row, .trial-outcomes__row) small {
+  display: block;
+  font-size: max(13px, .85em);
+  font-weight: 400;
+  color: var(--openshell-muted);
+  opacity: 1;
+}
+
+.push-rates__row strong {
+  font-size: 1.15em;
+  text-align: right;
+}
+
+.push-rates__row svg {
+  display: block;
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+  background: linear-gradient(to right, var(--openshell-rule) 1px, transparent 1px) 0 0 / 25% 100%;
+  box-shadow: 1px 0 var(--openshell-rule);
+  color: var(--openshell-accent);
+}
+
+.push-rates__row line {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.push-rates__row circle {
+  fill: currentColor;
+  stroke: var(--openshell-paper);
+  stroke-width: 2;
+}
+
+.push-rates__axis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--openshell-rule-strong);
+  font-size: 13px;
+  color: var(--openshell-muted);
+}
+
+.push-rates__axis span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.md-typeset :is(.push-rates, .trial-outcomes) > p {
+  grid-column: 1 / -1;
+  margin: 1em 0 0;
+  color: var(--openshell-muted);
+  font-size: .82em;
+  line-height: 1.5;
+}
+
+/* Outcome colors match the delivery-time figure and the trial explorer. */
+.md-typeset .trial-outcomes {
+  --outcome-pushed: #116d55;
+  --outcome-decode: #ad4811;
+  --outcome-transmit: #7da2dc;
+  --outcome-refused: #295bb0;
+}
+
+body[data-md-color-scheme="slate"] .md-typeset .trial-outcomes {
+  --outcome-pushed: #73d6b0;
+  --outcome-decode: #ffa66b;
+  --outcome-transmit: #3f67ad;
+  --outcome-refused: #76afff;
+}
+
+.trial-outcomes [data-outcome] {
+  background: var(--outcome-pushed);
+  color: var(--openshell-paper);
+}
+
+.trial-outcomes [data-outcome="decode"] { background: var(--outcome-decode); }
+.trial-outcomes [data-outcome="refused"] { background: var(--outcome-refused); }
+.trial-outcomes [data-outcome="transmit"] {
+  background: var(--outcome-transmit);
+  color: var(--openshell-ink);
+}
+
+.trial-outcomes__legend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--openshell-muted);
+}
+
+.trial-outcomes__legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trial-outcomes__legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.trial-outcomes__row {
+  padding-block: 6px;
+}
+
+/* Reserve the push-rate figure's percentage column, sized like its <strong>, so both plots span the same width. */
+.trial-outcomes__row::after {
+  content: "00%";
+  font-size: 1.15em;
+  font-weight: bolder;
+  visibility: hidden;
+}
+
+.trial-outcomes__bar {
+  display: flex;
+  height: 26px;
+}
+
+/* Each boundary sits at its exact share of trials, with a 2px gap centered on it. */
+.trial-outcomes__bar span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--trials) / var(--total) * 100% - 2px);
+  margin-inline: 1px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-variant-numeric: normal;
+}
+
+/* Keep the count of a single trial inside its segment on the narrowest phones. */
+@container (width < 300px) {
+  .trial-outcomes__bar span { font-size: 11px; }
+}
+
+@container (width < 490px) {
+  :is(.push-rates__row, .trial-outcomes__row) {
+    grid-template-columns: 1fr auto;
+    column-gap: 4px;
+    padding-block: 4px;
+  }
+
+  .md-typeset :is(.push-rates__row, .trial-outcomes__row) small {
+    display: inline;
+    margin-left: .65em;
+  }
+
+  .push-rates__row svg {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+    height: 42px;
+  }
+
+  .push-rates__row line:not(:first-of-type) { stroke-width: 2.5; }
+  .push-rates__row circle { r: 5.5px; }
+  .push-rates__axis {
+    grid-column: 1 / -1;
+    margin: -4px 16px 0;
+    font-size: 12px;
+  }
+
+  .trial-outcomes__row::after { display: none; }
+  .trial-outcomes__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 4px 16px 6px;
+  }
+}
+
+/* The catalog is a flat list with one row for each reported channel. */
+.md-typeset .channel-map {
+  --action-measures: #116d55;
+  --action-reads: #5d3fa3;
+  container-type: inline-size;
+  display: grid;
+  gap: .7em;
+  width: 100%;
+  margin: 1.8em 0;
+  color: var(--openshell-ink);
+  text-align: left;
+  scroll-margin-top: calc(var(--openshell-header-height) + 1rem);
+}
+
+body[data-md-color-scheme="slate"] .md-typeset .channel-map {
+  --action-measures: #73d6b0;
+  --action-reads: #b7a3f2;
+}
+
+.md-typeset .channel-map > figcaption {
+  max-width: none;
+  margin: 0;
+  font-size: 1em;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.25;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.md-typeset .channel-map__table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-block: 1px solid var(--openshell-rule-strong);
+  border-collapse: collapse;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  table-layout: fixed;
+  font: 400 clamp(14px, 2.15cqi, 15.5px)/1.4 var(--openshell-sans);
+}
+
+.md-typeset .channel-map__table :is(th, td) {
+  min-width: 0;
+  padding: .65em 1em .65em 0;
+  border: 0;
+  border-top: 1px solid var(--openshell-rule);
+  background: none;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .channel-map__table thead th {
+  padding-block: .75em;
+  border-top: 0;
+  background: var(--openshell-paper-deep);
+  font-weight: 650;
+}
+
+@container (width >= 560px) {
+  .md-typeset .channel-map__table :is(th, td):first-child { padding-left: .9em; }
+  .md-typeset .channel-map__table :is(th, td):last-child { padding-right: .9em; }
+  .md-typeset .channel-map__table thead th:nth-child(2) { width: 20%; }
+  .md-typeset .channel-map__table thead th:nth-child(3) { width: 18%; }
+  .md-typeset .channel-map__table thead th:nth-child(4) { width: 22%; }
+  .md-typeset .channel-map__table thead th:last-child { width: 6.2em; }
+}
+
+.md-typeset .channel-map__table tbody > tr:first-child > * {
+  border-top-color: var(--openshell-rule-strong);
+}
+
+.md-typeset .channel-map__table th[scope="row"] {
+  font-weight: 500;
+}
+
+.md-typeset .channel-map__ours > th {
+  box-shadow: inset 3px 0 var(--openshell-green);
+}
+
+/* Each column name is followed by the question its cells answer. */
+.md-typeset .channel-map__table thead small {
+  display: block;
+  margin-top: .2em;
+  color: var(--openshell-ink-soft);
+  font-size: .9em;
+  font-weight: 400;
+  opacity: 1;
+  text-wrap: balance;
+}
+
+/* The two receiver actions keep one color each, so the column can be scanned. */
+.md-typeset .channel-map__table [data-action] {
+  display: inline-block;
+  margin-block: -.1em;
+  padding: .1em .6em;
+  border-radius: .5em;
+  color: var(--action-measures);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md-typeset .channel-map__table [data-action="reads"] {
+  color: var(--action-reads);
+}
+.md-typeset .channel-map__table a {
+  color: var(--openshell-accent);
+  text-decoration: underline;
+}
+
+/* Publication dates stay on one line and align down the column. */
+.md-typeset .channel-map__table time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.md-typeset .channel-map > p {
+  margin: 0;
+  color: var(--openshell-muted);
+  font-size: .82em;
+  line-height: 1.5;
+}
+
+/* The asterisked note comes last. Its mark hangs to the left, so the note's lines share one edge. */
+.md-typeset .channel-map__footnote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .35em;
+}
+
+@media print {
+  .channel-map tr { break-inside: avoid; }
+}
+
+/* On narrow screens the column names become a key, and each channel sits above
+   its shared resource, receiver action, reference and publication date. */
+@container (width < 560px) {
+  .md-typeset .channel-map__table,
+  .md-typeset .channel-map__table :is(thead, tbody, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .md-typeset .channel-map__table thead tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .md-typeset .channel-map__table thead th {
+    padding: .65em .85em;
+  }
+
+  /* The fifth column name fills the key's last line. */
+  .md-typeset .channel-map__table thead th:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .md-typeset .channel-map__table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .35em .9em;
+    padding: .7em .85em .8em;
+    border-top: 1px solid var(--openshell-rule);
+  }
+
+  .md-typeset .channel-map__table tbody > tr:first-child {
+    border-top-color: var(--openshell-rule-strong);
+  }
+
+  .md-typeset .channel-map__table tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .md-typeset .channel-map__table th[scope="row"] {
+    flex-basis: 100%;
+    font-weight: 650;
+  }
+
+  /* Dates line up along the right edge, whichever line they land on. */
+  .md-typeset .channel-map__table tbody td:last-child {
+    margin-left: auto;
+  }
+
+  .md-typeset .channel-map__ours {
+    box-shadow: inset 3px 0 var(--openshell-green);
+  }
+
+  .md-typeset .channel-map__ours > th {
+    box-shadow: none;
+  }
+}
+
 /* The theme appends subtitle metadata; sidebar links should show titles only. */
 .md-sidebar--primary .md-nav__link .md-ellipsis > br,
 .md-sidebar--primary .md-nav__link .md-ellipsis > small {
@@ -982,6 +1427,7 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
 }
 
 .dev-note-card--featured .dev-note-card__copy {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1020,6 +1466,12 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
   text-wrap: balance;
 }
 
+.dev-note-card__part {
+  font-size: 0.78em;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
 .md-typeset .dev-note-card__summary {
   margin: 0;
   color: var(--openshell-muted);
@@ -1038,6 +1490,12 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
   justify-content: space-between;
   gap: 1rem;
   margin-top: 1rem;
+}
+
+@container (max-width: 20rem) {
+  .dev-note-card--featured .dev-note-card__footer {
+    flex-wrap: wrap;
+  }
 }
 
 .dev-note-card__authors {
@@ -1062,11 +1520,10 @@ html[data-dev-notes-filtered] .dev-notes-page:has(.dev-notes-filters[inert]) :is
 
 .dev-note-card__author-names {
   margin-left: 0.65rem;
-  overflow: hidden;
   color: var(--openshell-muted);
   font-size: 0.63rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .dev-note-card__read {
@@ -1280,7 +1737,8 @@ body:has(.dev-note-header) .md-main__inner {
 .md-content__inner:has(> .dev-note-byline) {
   position: relative;
   width: calc(100% - 2rem);
-  max-width: 74ch;
+  /* Chromium can size ch wider than the rendered system font's digits. */
+  max-width: min(74ch, 45em);
   margin-inline: auto;
   margin-top: 0.6rem;
   font-size: 0.9rem;
@@ -1300,6 +1758,21 @@ body:has(.dev-note-header) .md-main__inner {
   grid-template-rows: auto auto minmax(0, 1fr);
   /* Reserve room for the site header, breadcrumbs, and page gutters. */
   max-height: calc(100svh - var(--openshell-header-height) - 5rem);
+}
+
+.dev-note-header:has(> .dev-note-part) {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+
+.md-typeset .dev-note-header > .dev-note-part {
+  margin: 0 0 0.45rem;
+  padding-inline-start: 0.55rem;
+  border-inline-start: 0.25rem solid var(--openshell-green);
+  color: var(--openshell-ink);
+  font: 700 1.05rem/1.05 var(--openshell-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .md-typeset .dev-note-header > h1 {
@@ -1427,7 +1900,7 @@ body:has(.dev-note-header) .md-main__inner {
 .dev-note-byline__authors {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 2.2rem;
+  gap: 1rem 1.7rem;
 }
 
 .md-typeset .dev-note-byline__author {
@@ -1547,13 +2020,6 @@ body:has(.dev-note-header) .md-main__inner {
     flex-wrap: wrap;
   }
 
-  .dev-note-card__author-names {
-    overflow: visible;
-    line-height: 1.3;
-    text-overflow: clip;
-    white-space: normal;
-  }
-
   .openshell-home-links {
     grid-template-columns: 1fr;
   }
@@ -1636,6 +2102,151 @@ body:has(.dev-note-header) .md-typeset .md-tags {
   display: none;
 }
 
+/* The walkthrough shares the compact preview format of the journal archive. */
+.md-typeset .dev-note-bonus {
+  --thumb-width: clamp(6rem, 23vw, 10rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: calc(var(--thumb-width) * 0.625 + 1.6rem);
+  margin-block: 1.8rem;
+  padding: 0.85rem 3.7rem 0.85rem calc(var(--thumb-width) + 1.9rem);
+  background: var(--openshell-paper-raised);
+  border: 1px solid var(--openshell-rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.8rem rgb(0 0 0 / 5%);
+}
+
+.md-typeset .dev-note-bonus h2 {
+  margin: 0;
+  scroll-margin-top: calc(var(--openshell-header-height) + 2.5rem);
+  color: var(--openshell-accent);
+  font: 600 0.61rem/1.3 var(--openshell-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.md-typeset .dev-note-bonus h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.3vw, 1.35rem);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.md-typeset .dev-note-bonus__byline {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--openshell-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.md-typeset .dev-note-bonus__byline strong {
+  color: var(--openshell-ink);
+  font-weight: 600;
+}
+
+.md-typeset .dev-note-bonus__link {
+  display: block;
+  text-decoration: none;
+}
+
+.dev-note-bonus__link::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  content: "";
+}
+
+.dev-note-bonus__link:focus-visible::before {
+  outline: 2px solid var(--openshell-accent);
+  outline-offset: 3px;
+}
+
+.dev-note-bonus img,
+.dev-note-bonus__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dev-note-bonus img {
+  left: 0.8rem;
+  width: var(--thumb-width);
+  height: auto;
+  border-radius: 0.45rem;
+  border: 1px solid var(--openshell-rule);
+}
+
+.dev-note-bonus__arrow {
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  background: var(--openshell-paper-deep);
+  border-radius: 50%;
+  color: var(--openshell-accent);
+  font: 1.1rem/1 var(--openshell-sans);
+}
+
+.dev-note-bonus__link:is(:hover, :focus-visible) .dev-note-bonus__arrow {
+  color: var(--openshell-paper-raised);
+  background: var(--openshell-accent);
+}
+
+.dev-note-bonus__resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.dev-note-bonus__resources a {
+  position: relative;
+}
+
+@media (max-width: 32rem) {
+  .md-typeset .dev-note-bonus {
+    --thumb-width: 26vw;
+    padding: 0.7rem;
+  }
+
+  .dev-note-bonus__preview {
+    position: relative;
+    padding-left: calc(var(--thumb-width) + 0.7rem);
+    min-height: calc(var(--thumb-width) * 0.625);
+    display: flex;
+    align-items: center;
+  }
+
+  .md-typeset .dev-note-bonus h3 {
+    font-size: 0.93rem;
+  }
+
+  .md-typeset .dev-note-bonus__byline {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+  }
+
+  .dev-note-bonus img {
+    left: 0;
+  }
+
+  .dev-note-bonus__arrow {
+    display: none;
+  }
+
+  .dev-note-bonus__resources {
+    margin-top: 0.25rem;
+    gap: 0.25rem 0.7rem;
+    font-size: 0.7rem;
+  }
+}
+
 /* Dev note figures and theme-specific images */
 body:not([data-md-color-scheme="slate"]) .dev-note-image--dark,
 body[data-md-color-scheme="slate"] .dev-note-image--light {
@@ -1665,9 +2276,64 @@ body[data-md-color-scheme="slate"] .dev-note-image--light {
   max-width: 960px;
 }
 
+body[data-md-color-scheme="slate"] .md-typeset .dev-note-figure .dev-note-image--dark img {
+  background: var(--openshell-paper-raised);
+  border-color: var(--openshell-rule);
+}
+
+.md-typeset div.arithmatex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.md-typeset mjx-assistive-mml {
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+.dev-note-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  margin-block: 1.4rem;
+}
+
+.md-typeset .dev-note-delivery > p {
+  flex: 1 1 14rem;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.md-typeset .dev-note-figure--calling-card {
+  container-type: inline-size;
+  flex: 2.5 1 14rem;
+  min-width: 0;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.dev-note-figure--calling-card > a {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+/* Keep the sliver of desktop outside the GitHub window out of the inline view. */
+.md-typeset .dev-note-figure--calling-card img {
+  width: 101%;
+  max-width: none;
+  margin-left: -1%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .md-typeset .dev-note-figure--hero {
   display: grid;
-  grid-row: 3;
+  grid-row: -2;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   max-height: 28rem;
@@ -1691,6 +2357,26 @@ body[data-md-color-scheme="slate"] .dev-note-image--light {
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+.dev-note-figure--padded img {
+  --inset-x: 0.03;
+  --inset-y: 0.08;
+  object-view-box: inset(calc(100% * var(--inset-y)) calc(100% * var(--inset-x)));
+  /* Reserve the visible area before the browser decodes the image. */
+  aspect-ratio: auto
+    calc(attr(width type(<number>)) * (1 - 2 * var(--inset-x))) /
+    calc(attr(height type(<number>)) * (1 - 2 * var(--inset-y)));
+}
+
+@media (min-width: 60em) and (max-height: 51em) {
+  .md-typeset .dev-note-figure--padded {
+    margin-block: 0.4rem;
+  }
+
+  .md-typeset .dev-note-header:has(> .dev-note-figure--padded) > h1 {
+    margin-bottom: 0.45rem;
+  }
 }
 
 body:not([data-md-color-scheme="slate"]) .dev-note-card__visual:has(img[src$="/pi-admission/hero-light.png"]) {
@@ -1778,6 +2464,13 @@ body[data-md-color-scheme="slate"] .md-typeset .dev-note-figure--admission img {
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .dev-note-figure--calling-card figcaption {
+  margin-top: .5rem;
+  font-size: clamp(.55rem, 3.15cqi, .74rem);
+  letter-spacing: -.032em;
+  text-wrap: balance;
 }
 
 .md-typeset .dev-note-figure--bypass .dev-note-figure__viewport {

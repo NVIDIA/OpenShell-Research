@@ -19,6 +19,11 @@
     "github": "kirit93",
     "description": "OpenShell Team @ NVIDIA"
   },
+  "ali-golshan": {
+    "name": "Ali Golshan",
+    "avatar": "assets/authors/ali-golshan.jpg",
+    "description": "OpenShell Team @ NVIDIA"
+  },
   "openshell-team": {
     "name": "OpenShell Team",
     "github": "ai-openshell",

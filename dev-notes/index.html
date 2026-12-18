@@ -8,7 +8,7 @@
 <meta content="Dev Notes, experiments, milestones, and lessons from building OpenShell research applications." name="description"/>
 <meta content="OpenShell Research Engineering" name="author"/>
 <link href="https://nvidia.github.io/OpenShell-Research/dev-notes/" rel="canonical"/>
-<link href="./posts/2026-11-09-donated-openshell-to-cncf/" rel="next"/>
+<link href="./posts/2026-12-17-confinement-problem-part-1/" rel="next"/>
 <link href="../assets/brand/favicon.svg" rel="icon"/>
 <meta content="zensical-0.0.62" name="generator"/>
 <title>Dev Notes - OpenShell Research</title>
@@ -17,6 +17,7 @@
 <link href="../stylesheets/dev-notes.css" rel="stylesheet"/>
 <link href="../stylesheets/documentation.css" rel="stylesheet"/>
 <link href="../stylesheets/pi-traces.css" rel="stylesheet"/>
+<link href="../stylesheets/signal-reel.css" rel="stylesheet"/>
 <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
 <meta content="website" property="og:type"/>
 <meta content="OpenShell Research" property="og:site_name"/>
@@ -204,6 +205,19 @@
 
           </label>
 <ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="./posts/2026-12-17-confinement-problem-part-1/">
+<span class="md-ellipsis">
+    
+  
+  The Confinement Problem in the Age of Agents (Part 1)
+
+    
+      <br/>
+<small>How sandboxed agents improvise covert communication channels.</small>
+</span>
+</a>
+</li>
 <li class="md-nav__item">
 <a class="md-nav__link" href="./posts/2026-11-09-donated-openshell-to-cncf/">
 <span class="md-ellipsis">
@@ -473,6 +487,7 @@
           <select aria-controls="dev-notes-results" id="dev-notes-author" name="author">
 <option value="">All authors</option>
 <option value="zredlined">Alex Watson</option>
+<option value="ali-golshan">Ali Golshan</option>
 <option value="johnnygreco">Johnny Greco</option>
 <option value="kirit93">Kirit Thadaka</option>
 <option value="openshell-team">OpenShell Team</option>
@@ -487,11 +502,46 @@
 <div class="journal-section__head">
 <h2 aria-atomic="true" aria-live="polite" id="featured-note-title">Featured note</h2>
 </div>
-<article class="dev-note-card dev-note-card--featured dev-note-card--announcements dev-note-card--has-image" data-authors='["openshell-team"]' data-category="announcements">
+<article class="dev-note-card dev-note-card--featured dev-note-card--research dev-note-card--has-image" data-authors='["johnnygreco", "kirit93", "ali-golshan", "vishwa-raman", "zredlined", "openshell-team"]' data-category="research">
+<a class="dev-note-card__link" href="posts/2026-12-17-confinement-problem-part-1/">
+<div aria-hidden="true" class="dev-note-card__visual dev-note-card__visual--research dev-note-card__visual--image">
+<img alt="" class="dev-note-card__visual-image dev-note-image--light" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" fetchpriority="high" height="840" loading="lazy" sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" src="../assets/co-tenant-side-channel/hero-light.png" srcset="../assets/responsive/46aa4361f447e98d-320.webp 320w, ../assets/responsive/46aa4361f447e98d-640.webp 640w, ../assets/responsive/46aa4361f447e98d-960.webp 960w, ../assets/responsive/46aa4361f447e98d-1440.webp 1440w, ../assets/responsive/46aa4361f447e98d-1600.webp 1600w" width="1600"/>
+<img alt="" class="dev-note-card__visual-image dev-note-image--dark" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" fetchpriority="high" height="840" loading="lazy" sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" src="../assets/co-tenant-side-channel/hero-dark.png" srcset="../assets/responsive/32948fba1620a0f8-320.webp 320w, ../assets/responsive/32948fba1620a0f8-640.webp 640w, ../assets/responsive/32948fba1620a0f8-960.webp 960w, ../assets/responsive/32948fba1620a0f8-1440.webp 1440w, ../assets/responsive/32948fba1620a0f8-1600.webp 1600w" width="1600"/>
+</div>
+<div class="dev-note-card__copy">
+<div class="dev-note-card__meta">
+<time datetime="2026-12-17">December 17, 2026</time>
+<span>Research</span>
+</div>
+<h3>The Confinement Problem in the Age of Agents <span class="dev-note-card__part">(Part 1)</span></h3>
+<p class="dev-note-card__summary">How an agent got code onto main without push access.</p>
+<div class="dev-note-card__footer">
+<span aria-label="Authors: Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team" class="dev-note-card__authors">
+<img alt="" decoding="async" loading="lazy" src="https://github.com/johnnygreco.png?size=64"/>
+<img alt="" decoding="async" loading="lazy" src="https://github.com/kirit93.png?size=64"/>
+<img alt="" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" height="568" loading="lazy" sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" src="../assets/authors/ali-golshan.jpg" srcset="../assets/responsive/71ec77a26455d975-320.webp 320w, ../assets/responsive/71ec77a26455d975-568.webp 568w" width="568"/>
+<img alt="" decoding="async" loading="lazy" src="https://github.com/vishwa-raman.png?size=64"/>
+<img alt="" decoding="async" loading="lazy" src="https://github.com/zredlined.png?size=64"/>
+<img alt="" decoding="async" height="100" loading="lazy" src="../assets/brand/openshell-mark.svg" width="100"/>
+<span class="dev-note-card__author-names">Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team</span>
+</span>
+<span class="dev-note-card__read">Read note</span>
+</div>
+</div>
+</a>
+</article>
+<p class="dev-notes-filter-empty" hidden=""></p>
+</section>
+<section aria-labelledby="recent-notes-title" class="journal-section dev-notes-recent">
+<div class="journal-section__head">
+<h2 id="recent-notes-title">Recent notes</h2>
+</div>
+<div class="dev-notes-recent-list">
+<article class="dev-note-card dev-note-card--recent dev-note-card--announcements dev-note-card--has-image" data-authors='["openshell-team"]' data-category="announcements">
 <a class="dev-note-card__link" href="posts/2026-11-09-donated-openshell-to-cncf/">
 <div aria-hidden="true" class="dev-note-card__visual dev-note-card__visual--announcements dev-note-card__visual--image">
-<img alt="" class="dev-note-card__visual-image dev-note-image--light" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" fetchpriority="high" height="887" loading="lazy" sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" src="../assets/cncf-donation/hero.png" srcset="../assets/responsive/5b57640582af70ee-320.webp 320w, ../assets/responsive/5b57640582af70ee-640.webp 640w, ../assets/responsive/5b57640582af70ee-960.webp 960w, ../assets/responsive/5b57640582af70ee-1440.webp 1440w, ../assets/responsive/5b57640582af70ee-1774.webp 1774w" width="1774"/>
-<img alt="" class="dev-note-card__visual-image dev-note-image--dark" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" fetchpriority="high" height="887" loading="lazy" sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" src="../assets/cncf-donation/hero-dark.png" srcset="../assets/responsive/e5aecec65c5a83bb-320.webp 320w, ../assets/responsive/e5aecec65c5a83bb-640.webp 640w, ../assets/responsive/e5aecec65c5a83bb-960.webp 960w, ../assets/responsive/e5aecec65c5a83bb-1440.webp 1440w, ../assets/responsive/e5aecec65c5a83bb-1774.webp 1774w" width="1774"/>
+<img alt="" class="dev-note-card__visual-image dev-note-image--light" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" height="887" loading="lazy" sizes="(max-width: 44rem) 5rem, 10rem" src="../assets/cncf-donation/hero.png" srcset="../assets/responsive/5b57640582af70ee-320.webp 320w, ../assets/responsive/5b57640582af70ee-640.webp 640w, ../assets/responsive/5b57640582af70ee-960.webp 960w, ../assets/responsive/5b57640582af70ee-1440.webp 1440w, ../assets/responsive/5b57640582af70ee-1774.webp 1774w" width="1774"/>
+<img alt="" class="dev-note-card__visual-image dev-note-image--dark" data-featured-sizes="(max-width: 44rem) min(100vw - 32px, 26rem), 640px" data-recent-sizes="(max-width: 44rem) 5rem, 10rem" decoding="async" height="887" loading="lazy" sizes="(max-width: 44rem) 5rem, 10rem" src="../assets/cncf-donation/hero-dark.png" srcset="../assets/responsive/e5aecec65c5a83bb-320.webp 320w, ../assets/responsive/e5aecec65c5a83bb-640.webp 640w, ../assets/responsive/e5aecec65c5a83bb-960.webp 960w, ../assets/responsive/e5aecec65c5a83bb-1440.webp 1440w, ../assets/responsive/e5aecec65c5a83bb-1774.webp 1774w" width="1774"/>
 </div>
 <div class="dev-note-card__copy">
 <div class="dev-note-card__meta">
@@ -510,13 +560,6 @@
 </div>
 </a>
 </article>
-<p class="dev-notes-filter-empty" hidden=""></p>
-</section>
-<section aria-labelledby="recent-notes-title" class="journal-section dev-notes-recent">
-<div class="journal-section__head">
-<h2 id="recent-notes-title">Recent notes</h2>
-</div>
-<div class="dev-notes-recent-list">
 <article class="dev-note-card dev-note-card--recent dev-note-card--research dev-note-card--has-image" data-authors='["vishwa-raman"]' data-category="research">
 <a class="dev-note-card__link" href="posts/2026-11-09-cedar-policy-language/">
 <div aria-hidden="true" class="dev-note-card__visual dev-note-card__visual--research dev-note-card__visual--image">
@@ -721,10 +764,10 @@
 <div class="md-ellipsis">OpenShell Research</div>
 </div>
 </a>
-<a aria-label="Next: OpenShell is now a CNCF Sandbox project" class="md-footer__link md-footer__link--next" href="./posts/2026-11-09-donated-openshell-to-cncf/">
+<a aria-label="Next: The Confinement Problem in the Age of Agents (Part 1)" class="md-footer__link md-footer__link--next" href="./posts/2026-12-17-confinement-problem-part-1/">
 <div class="md-footer__title">
 <span class="md-footer__direction">Next</span>
-<div class="md-ellipsis">OpenShell is now a CNCF Sandbox project</div>
+<div class="md-ellipsis">The Confinement Problem in the Age of Agents (Part 1)</div>
 </div>
 <div class="md-footer__button md-icon">
 <svg class="lucide lucide-arrow-right" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
@@ -748,8 +791,10 @@
 <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","navigation.sections","navigation.indexes","navigation.path","navigation.footer","navigation.top","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
 <script src="../assets/javascripts/bundle.8dcc8e9c.min.js"></script>
 <script src="../javascripts/navigation-drawer.js"></script>
+<script src="../javascripts/external-links.js"></script>
 <script src="../javascripts/dev-notes.js"></script>
 <script src="../javascripts/pi-traces.js"></script>
+<script src="../javascripts/signal-reel.js"></script>
 <script src="../javascripts/mathjax.js"></script>
 <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
 </body>
