@@ -105,13 +105,13 @@
     const dialog = find(".signal-reel__script");
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const resources = {
-      cpu: "CPU · Morse",
+      cpu: "CPU utilization",
       threads: "Thread count",
       storage: "Free disk space",
-      terminals: "Pseudoterminals",
-      locks: "Lock position",
-      handles: "Open handles",
-      processes: "Task starts / s",
+      terminals: "Pseudoterminal count",
+      locks: "File lock positions",
+      handles: "Open file handle count",
+      processes: "Task creation rate",
       memory: "Committed memory",
     };
     const gauges = find(".signal-reel__bars");

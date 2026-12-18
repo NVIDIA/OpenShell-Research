@@ -805,8 +805,9 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
   .md-typeset .channel-map__table :is(th, td):first-child { padding-left: .9em; }
   .md-typeset .channel-map__table :is(th, td):last-child { padding-right: .9em; }
   .md-typeset .channel-map__table thead th:nth-child(2) { width: 20%; }
-  .md-typeset .channel-map__table thead th:nth-child(3) { width: 19%; }
-  .md-typeset .channel-map__table thead th:last-child { width: 28%; }
+  .md-typeset .channel-map__table thead th:nth-child(3) { width: 18%; }
+  .md-typeset .channel-map__table thead th:nth-child(4) { width: 22%; }
+  .md-typeset .channel-map__table thead th:last-child { width: 6.2em; }
 }
 
 .md-typeset .channel-map__table tbody > tr:first-child > * {
@@ -847,10 +848,15 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
 .md-typeset .channel-map__table [data-action="reads"] {
   color: var(--action-reads);
 }
-
 .md-typeset .channel-map__table a {
   color: var(--openshell-accent);
   text-decoration: underline;
+}
+
+/* Publication dates stay on one line and align down the column. */
+.md-typeset .channel-map__table time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .md-typeset .channel-map > p {
@@ -869,7 +875,7 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
 }
 
 /* On narrow screens the column names become a key, and each channel sits above
-   its shared resource, receiver action and reference. */
+   its shared resource, receiver action, reference and publication date. */
 @container (width < 560px) {
   .md-typeset .channel-map__table,
   .md-typeset .channel-map__table :is(thead, tbody, th, td) {
@@ -884,6 +890,11 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
 
   .md-typeset .channel-map__table thead th {
     padding: .65em .85em;
+  }
+
+  /* The fifth column name fills the key's last line. */
+  .md-typeset .channel-map__table thead th:last-child {
+    grid-column: 1 / -1;
   }
 
   .md-typeset .channel-map__table tbody tr {
@@ -907,6 +918,11 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
   .md-typeset .channel-map__table th[scope="row"] {
     flex-basis: 100%;
     font-weight: 650;
+  }
+
+  /* Dates line up along the right edge, whichever line they land on. */
+  .md-typeset .channel-map__table tbody td:last-child {
+    margin-left: auto;
   }
 
   .md-typeset .channel-map__ours {
@@ -2116,6 +2132,19 @@ body:has(.dev-note-header) .md-typeset .md-tags {
   text-wrap: balance;
 }
 
+.md-typeset .dev-note-bonus__byline {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--openshell-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.md-typeset .dev-note-bonus__byline strong {
+  color: var(--openshell-ink);
+  font-weight: 600;
+}
+
 .md-typeset .dev-note-bonus__link {
   display: block;
   text-decoration: none;
@@ -2193,6 +2222,11 @@ body:has(.dev-note-header) .md-typeset .md-tags {
 
   .md-typeset .dev-note-bonus h3 {
     font-size: 0.93rem;
+  }
+
+  .md-typeset .dev-note-bonus__byline {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
   }
 
   .dev-note-bonus img {

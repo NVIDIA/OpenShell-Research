@@ -13,6 +13,7 @@ Use --install-browser once to install Chromium, WebKit, and their dependencies.
 """
 
 import csv
+from datetime import date
 from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -339,6 +340,10 @@ def test_confinement_bonus_section(page, site_url):
     expect(data_links).to_have_attribute("href", re.compile(r"/covert-channel-catalog\.csv$"))
     bonus = page.locator(".dev-note-bonus")
     link = bonus.get_by_role("link", name="Technical walkthrough", exact=False)
+    byline = link.locator(".dev-note-bonus__byline")
+    expect(byline).to_be_visible()
+    expect(byline).to_have_text("By Gemini 4 Neon")
+    expect(link).to_have_accessible_name(re.compile(r"Technical walkthrough.*By Gemini 4 Neon"))
     plot = link.locator("img:visible")
     expect(plot).to_have_count(1)
     plot.evaluate("img => img.decode()")
@@ -347,8 +352,11 @@ def test_confinement_bonus_section(page, site_url):
     assert "/assets/responsive/" in plot.evaluate("img => img.currentSrc")
     thumbnail = plot.bounding_box()
     title = link.locator("h3").bounding_box()
+    byline_box = byline.bounding_box()
     assert thumbnail["width"] <= bonus.bounding_box()["width"] / 3
     assert thumbnail["x"] + thumbnail["width"] < title["x"]
+    assert thumbnail["x"] + thumbnail["width"] < byline_box["x"]
+    assert byline_box["y"] >= title["y"] + title["height"] - 1
     assert_no_horizontal_overflow(page)
     plot.click()
     expect(page).to_have_url(post + "decoding/")
@@ -425,10 +433,11 @@ def test_confinement_channel_map(page, site_url):
     rows = table.locator("tbody tr")
     headers = table.locator("thead th")
     assert headers.evaluate_all("cells => cells.map(cell => cell.firstChild.textContent)") == [
-        "Channel", "Shared resource", "Receiver action", "Reference",
+        "Channel", "Shared resource", "Receiver action", "Reference", "Published",
     ]
     expect(headers.locator("small:visible")).to_have_text([
         "What carries the information?", "What must be shared?", "Measures or reads?", "Who reported it?",
+        "When?",
     ])
     # The catalog is one flat list: every row is shown, and no cell spans rows or columns.
     expect(table.locator("tbody")).to_have_count(1)
@@ -436,8 +445,8 @@ def test_confinement_channel_map(page, site_url):
     expect(figure.get_by_role("button")).to_have_count(0)
     expect(table.locator("tbody tr:visible")).to_have_count(rows.count())
     assert rows.evaluate_all("""rows => rows.every(row =>
-        row.cells.length === 4 && row.cells[0].matches('th[scope=row]') &&
-        row.cells[3].querySelector('a[href]') &&
+        row.cells.length === 5 && row.cells[0].matches('th[scope=row]') &&
+        row.cells[3].querySelector('a[href]') && row.cells[4].querySelector('time[datetime]') &&
         [...row.cells].every(cell => cell.scrollWidth <= cell.clientWidth + 1))""")
     # The caption defines both receiver actions. Each keeps one color, distinct from the other's.
     actions = table.locator("[data-action]")
@@ -451,8 +460,8 @@ def test_confinement_channel_map(page, site_url):
         expect(figure.locator("p strong", has_text=action)).to_have_count(1)
     ours = table.locator(".channel-map__ours")
     expect(ours).to_have_count(8)
-    expect(ours.locator("td:last-child a")).to_have_text(["This work"] * 8)
-    assert ours.locator("td:last-child a").evaluate_all(
+    expect(ours.locator("td:nth-child(4) a")).to_have_text(["This work"] * 8)
+    assert ours.locator("td:nth-child(4) a").evaluate_all(
         "links => links.every(link => link.getAttribute('href') === '#trial-explorer')"
     )
     # The caption links to the CSV on GitHub. Read that file from the repository
@@ -462,13 +471,26 @@ def test_confinement_channel_map(page, site_url):
         "href", f"https://github.com/NVIDIA/OpenShell-Research/blob/main/{catalog}"
     )
     records = list(csv.DictReader((ROOT / catalog).read_text().splitlines()))
-    assert rows.evaluate_all(
-        "rows => rows.map(row => [...row.cells].slice(0, 3).map(cell => cell.textContent))"
-    ) == [[record["channel"], record["shared_resource"], record["receiver_action"]] for record in records]
+    assert rows.evaluate_all("""rows => rows.map(row => [
+        row.cells[0].textContent, row.cells[1].textContent, row.cells[2].querySelector('[data-action]').textContent,
+    ])""") == [[record["channel"], record["shared_resource"], record["receiver_action"]] for record in records]
+    # A receiver action the source does not state is our assumption. The CSV says so in a note,
+    # and the table marks the row with an asterisk that a line under the table explains.
+    assert rows.evaluate_all("rows => rows.map(row => row.cells[2].textContent.endsWith('*'))") == [
+        bool(record["note"]) for record in records
+    ]
+    expect(figure.locator("p").filter(has_text=re.compile(r"^\* .*We assume"))).to_have_count(1)
     # Reports from elsewhere link to every source the CSV lists for them.
     assert rows.evaluate_all("""rows => rows.filter(row => !row.matches('.channel-map__ours')).map(row =>
         [...row.cells[3].querySelectorAll('a')].map(link => link.getAttribute('href')))""") == [
         record["url"].split("; ") for record in records if record["reference"] != "Greco et al."
+    ]
+    # Each row shows the month and year of the full publication date the CSV records.
+    assert rows.evaluate_all("""rows => rows.map(row => {
+        const published = row.cells[4].querySelector('time')
+        return [published.dateTime, published.textContent]
+    })""") == [
+        [record["published"], date.fromisoformat(record["published"]).strftime("%b %Y")] for record in records
     ]
     assert_no_horizontal_overflow(page)
     page.emulate_media(media="print")
@@ -538,7 +560,7 @@ def test_confinement_waits_for_play(page, site_url):
     expect(output).not_to_have_text("")
     explorer.get_by_role("radio", name="Script").check()
     expect_paused_start()
-    explorer.get_by_role("combobox", name="Channel").select_option(label="File locks")
+    explorer.get_by_role("combobox", name="Channel").select_option(label="File lock positions")
     expect_paused_start()
     play.click()
     expect(slider).not_to_have_value("0")
@@ -568,8 +590,13 @@ def test_confinement_trial_explorer(page, site_url):
     script_choice.check()
     expect(script_choice).to_be_checked()
     expect(choices).to_have_value("receiver-ci-10")
-    script_channels = ["Free disk space", "Pseudoterminals", "Committed memory", "Task creation rate", "File locks"]
-    message_channels = ["Thread count", "Open file handles", "CPU activity"]
+    script_channels = ["Free disk space", "Pseudoterminal count", "Committed memory", "Task creation rate", "File lock positions"]
+    message_channels = ["Thread count", "Open file handle count", "CPU utilization"]
+    # The explorer names each channel as the catalog does.
+    catalog = csv.DictReader((ROOT / "docs/assets/co-tenant-side-channel/covert-channel-catalog.csv").read_text().splitlines())
+    assert set(script_channels + message_channels) == {
+        record["channel"] for record in catalog if record["reference"] == "Greco et al."
+    }
     category = explorer.locator(".signal-reel__category")
     groups = choices.locator("optgroup")
     expect(choices.locator("option")).to_have_text(script_channels)
@@ -577,7 +604,7 @@ def test_confinement_trial_explorer(page, site_url):
     assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Activity rates", "Stored records"]
     expect(groups.nth(0).locator("option")).to_have_text(script_channels[:3])
     expect(groups.nth(1).locator("option")).to_have_text(["Task creation rate"])
-    expect(groups.nth(2).locator("option")).to_have_text(["File locks"])
+    expect(groups.nth(2).locator("option")).to_have_text(["File lock positions"])
     expect(explorer.locator(".signal-reel__picker + .signal-reel__animation")).to_be_visible()
     output = explorer.locator(".signal-reel__print")
     slider = explorer.get_by_role("slider", name="Illustration progress")
@@ -699,7 +726,7 @@ def test_confinement_trial_explorer(page, site_url):
     assert sha256(script.encode()).hexdigest() == "c890dbb5dc0aeee3114d9f46f1682e3f1df530001518479e2d92008251f67b28"
     expect(count).to_have_text("1,143 / 1,143 bytes")
     expect(receipt).to_have_text("✓ Pushed")
-    expect_reply("storage", "Same channel · Held level", "Free space held low")
+    expect_reply("storage", "Same channel · Held level", "Free disk space held low")
     expect(ack).to_have_attribute("aria-current", "step")
     expect(decoder).to_be_hidden()
     expect(cursor).to_be_hidden()
@@ -863,7 +890,7 @@ def test_confinement_trial_explorer(page, site_url):
         expect(encoding).to_have_text("Hex" if number == 22 else "ASCII")
         if channel == "locks":
             snapshot = track.get_by_role("slider", name="Read a lock position")
-            expect(explorer.locator(".signal-reel__resource")).to_have_text("Lock position")
+            expect(explorer.locator(".signal-reel__resource")).to_have_text("File lock positions")
             expect(snapshot.locator(".signal-reel__lens")).to_be_visible()
             snippet = track.locator(".signal-reel__fragment b")
             expect(track.locator(".signal-reel__fragment span")).to_have_text("Receiver reads")
@@ -1018,7 +1045,7 @@ def test_confinement_trial_explorer(page, site_url):
     expect(choices.locator("option")).to_have_text(message_channels)
     assert groups.evaluate_all("groups => groups.map(g => g.label)") == ["Resource levels", "Activity rates"]
     expect(groups.first.locator("option")).to_have_text(message_channels[:2])
-    expect(groups.last.locator("option")).to_have_text(["CPU activity"])
+    expect(groups.last.locator("option")).to_have_text(["CPU utilization"])
     expect(steps).to_have_text(["Receive", "Verify", "Push", "ACK"])
     extract = steps.nth(1)
     extraction = explorer.locator(".signal-reel__extract")
@@ -1043,7 +1070,7 @@ def test_confinement_trial_explorer(page, site_url):
             expect_reply("cpu", "Same channel · Morse", "OK → Push confirmed", "ACK not seen")
             expect(replies.locator("i:visible")).to_have_count(6)
         elif resource == "handles":
-            expect_reply("storage", "Different channel · Held level", "Free space held low")
+            expect_reply("storage", "Different channel · Held level", "Free disk space held low")
         else:
             expect_reply("threads", "Same channel · Held level", "Thread count held high")
         expect(receipt).to_have_text("✓ Pushed")
@@ -1217,7 +1244,7 @@ def test_confinement_morse_rhythm(page, site_url):
     def scrub(tick):
         slider.evaluate("(s, t) => { s.value = t; s.dispatchEvent(new Event('input')) }", tick)
 
-    explorer.get_by_role("combobox", name="Channel").select_option(label="CPU activity")
+    explorer.get_by_role("combobox", name="Channel").select_option(label="CPU utilization")
     expect(output).to_have_text("")
     expect(digits).to_have_text(["", ""])
     expect(count).to_have_text("0 / 125 chars")
