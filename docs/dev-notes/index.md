@@ -54,17 +54,17 @@ hide:
       <h2 id="featured-note-title" aria-live="polite" aria-atomic="true">Featured note</h2>
     </div>
     <article class="dev-note-card dev-note-card--featured dev-note-card--research dev-note-card--has-image" data-category="research" data-authors="[&quot;johnnygreco&quot;, &quot;kirit93&quot;, &quot;ali-golshan&quot;, &quot;vishwa-raman&quot;, &quot;zredlined&quot;, &quot;openshell-team&quot;]">
-      <a class="dev-note-card__link" href="posts/2026-12-17-confinement-problem-part-1/">
+      <a class="dev-note-card__link" href="posts/2026-12-18-confinement-problem-part-1/">
       <div class="dev-note-card__visual dev-note-card__visual--research dev-note-card__visual--image" aria-hidden="true">
         <img class="dev-note-card__visual-image dev-note-image--light" src="../assets/co-tenant-side-channel/hero-light.png" alt="" loading="eager" fetchpriority="high">
         <img class="dev-note-card__visual-image dev-note-image--dark" src="../assets/co-tenant-side-channel/hero-dark.png" alt="" loading="eager" fetchpriority="high">
       </div>
       <div class="dev-note-card__copy">
         <div class="dev-note-card__meta">
-          <time datetime="2026-12-17">December 17, 2026</time>
+          <time datetime="2026-12-18">December 18, 2026</time>
           <span>Research</span>
         </div>
-        <h3>The Confinement Problem in the Age of Agents <span class="dev-note-card__part">(Part 1)</span></h3>
+        <h3>The Confinement Problem in the Age of Agents <span class="dev-note-card__part">– Part 1</span></h3>
         <p class="dev-note-card__summary">How an agent got code onto main without push access.</p>
         <div class="dev-note-card__footer">
         <span class="dev-note-card__authors" aria-label="Authors: Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team">
