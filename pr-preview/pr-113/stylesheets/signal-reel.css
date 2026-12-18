@@ -1147,7 +1147,8 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 /* Reserve the count's own line before it grows to three digits. */
 @container (width < 310px) {
   .signal-reel__readout b { width: 100%; }
-  .signal-reel__resource { font-size: 10px; }
+  /* Without side padding the longest channel name stays on one line, so the diagram keeps its height. */
+  .signal-reel__resource { font-size: 10px; padding-inline: 0; }
   .signal-reel__replies b { font-size: 10px; padding-inline: 12px 5px; }
 }
 

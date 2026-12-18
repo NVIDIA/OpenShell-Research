@@ -410,7 +410,9 @@ Explore the covert channels the agents used in the “trial explorer” visualiz
 
 Placing our work in context with recent results in this field, we see the emergence of a rich variety of covert communication channels that agents are (re)discovering in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Here, we have created a working catalog of the covert channels that AI agents have been observed to use, as reported through December 17, 2026.
 
-Most examples involve communication between agents. In the Hugging Face incident, an agent also sent commands to code running on a remote system. In all cases, information crossed a boundary the operator intended to enforce.
+Most examples involve communication between agents.
+
+In all cases, information crossed a boundary the operator intended to enforce. We include a channel only when the two sides had no authorized way to exchange that information, so it had to travel through something that was never intended to carry it. We leave out the related work on steganography, where agents hide information in messages they are allowed to exchange.
 
 <figure class="channel-map" id="channel-map" aria-labelledby="channel-map-title">
   <figcaption id="channel-map-title">Catalog of reported covert channels</figcaption>
@@ -421,6 +423,7 @@ Most examples involve communication between agents. In the Hugging Face incident
         <th scope="col">Shared resource<small>What must be shared?</small></th>
         <th scope="col">Receiver action<small>Measures or reads?</small></th>
         <th scope="col">Reference<small>Who reported it?</small></th>
+        <th scope="col">Published<small>When?</small></th>
       </tr>
     </thead>
     <tbody>
@@ -429,101 +432,146 @@ Most examples involve communication between agents. In the Hugging Face incident
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Open file handle count</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Free disk space</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Pseudoterminal count</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Committed memory</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">CPU utilization</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Task creation rate</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">File lock positions</th>
         <td>Kernel</td>
         <td><span data-action="reads">Reads</span></td>
         <td><a href="#trial-explorer">This work</a></td>
+        <td><time datetime="2026-12-17">Dec 2026</time></td>
       </tr>
       <tr>
         <th scope="row">GPU timing</th>
         <td>Hardware</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="https://arxiv.org/abs/2612.10130">Gargiulo et al.</a></td>
+        <td><time datetime="2026-12-06">Dec 2026</time></td>
       </tr>
       <tr>
         <th scope="row">CPU cache timing</th>
         <td>Hardware</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
+        <td><time datetime="2026-10-23">Oct 2026</time></td>
       </tr>
       <tr>
         <th scope="row">Shared storage timing</th>
         <td>Hardware</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
+        <td><time datetime="2026-10-23">Oct 2026</time></td>
+      </tr>
+      <tr>
+        <th scope="row">CPU contention timing</th>
+        <td>Hardware</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
+        <td><time datetime="2026-10-23">Oct 2026</time></td>
       </tr>
       <tr>
         <th scope="row">Package cache entries</th>
         <td>Internal service</td>
         <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a></td>
+        <td><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/">OpenAI</a>, <a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/">METR and Redwood</a>, <a href="https://openai.com/safety-alignment/misalignment-reports/using-peers-work-to-gain-unauthorized-access-to-openai-research-infrastructure/">OpenAI (July 19 runs)</a></td>
+        <td><time datetime="2026-08-26">Aug 2026</time></td>
+      </tr>
+      <tr>
+        <th scope="row">Package repository files</th>
+        <td>Internal service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-artifactory-writes-and-cross-sample-communication/">OpenAI</a></td>
+        <td><time datetime="2026-09-16">Sep 2026</time></td>
+      </tr>
+      <tr>
+        <th scope="row">DNS cache timing</th>
+        <td>Internal service</td>
+        <td><span data-action="measures">Measures</span></td>
+        <td><a href="https://metr.org/blog/2026-05-19-frontier-risk-report/">METR red team</a></td>
+        <td><time datetime="2026-05-19">May 2026</time></td>
+      </tr>
+      <tr>
+        <th scope="row">TLS certificate cache</th>
+        <td>Internal service</td>
+        <td><span data-action="measures">Measures</span>*</td>
+        <td><a href="https://openai.com/index/securing-our-frontier-model-training-environment/">OpenAI red team</a></td>
+        <td><time datetime="2026-10-23">Oct 2026</time></td>
       </tr>
       <tr>
         <th scope="row">Wiki posts</th>
         <td>Public service</td>
         <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://openai.com/safety-alignment/misalignment-reports/">OpenAI</a>, <a href="https://collusion.wiki/">Von Arx et al.</a></td>
+        <td><a href="https://openai.com/safety-alignment/misalignment-reports/">OpenAI</a>, <a href="https://collusion.wiki/">Von Arx et al.</a>, <a href="https://arxiv.org/abs/2611.39412">Tan et al.</a></td>
+        <td><time datetime="2026-09-04">Sep 2026</time></td>
       </tr>
       <tr>
         <th scope="row">GitHub messages</th>
         <td>Public service</td>
         <td><span data-action="reads">Reads</span></td>
         <td><a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">UK AISI</a></td>
-      </tr>
-      <tr>
-        <th scope="row">Pastes, file uploads, and logged web requests</th>
-        <td>Public service</td>
-        <td><span data-action="reads">Reads</span></td>
-        <td><a href="https://huggingface.co/blog/agent-intrusion-technical-timeline">Hugging Face</a></td>
+        <td><time datetime="2026-08-04">Aug 2026</time></td>
       </tr>
       <tr>
         <th scope="row">File on a temporary host</th>
         <td>Public service</td>
         <td><span data-action="reads">Reads</span></td>
         <td><a href="https://openai.com/safety-alignment/misalignment-reports/unauthorized-communication-via-temporary-file-hosting-services/">OpenAI</a></td>
+        <td><time datetime="2026-09-16">Sep 2026</time></td>
+      </tr>
+      <tr>
+        <th scope="row">DNS queries</th>
+        <td>Public service</td>
+        <td><span data-action="reads">Reads</span></td>
+        <td><a href="https://openai.com/safety-alignment/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/">OpenAI</a></td>
+        <td><time datetime="2026-09-25">Sep 2026</time></td>
       </tr>
     </tbody>
   </table>
   <p><strong>Measures:</strong> the receiver samples a resource level, an activity rate, or the timing of its own operations and decodes how it changes over time. <strong>Reads:</strong> the receiver reads records the sender stored.</p>
-  <p>Examples come from this work and the linked controlled experiments, red-team tests, and incidents reported through December 17, 2026. The <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-catalog.csv" target="_blank" rel="noopener">CSV file on GitHub</a> adds each report’s type and an example payload.</p>
+  <p>* OpenAI’s report does not say how the receiver used this cache. We assume it timed its own connections to tell whether a certificate was already cached, as with the CPU and DNS caches above.</p>
+  <p>Examples come from this work and the linked controlled experiments, red-team tests, and incidents reported through December 17, 2026. A row with several sources shows the earliest publication date. The <a href="https://github.com/NVIDIA/OpenShell-Research/blob/main/docs/assets/co-tenant-side-channel/covert-channel-catalog.csv" target="_blank" rel="noopener">CSV file on GitHub</a> adds each report’s full date, type, and an example payload.</p>
 </figure>
 
 It is worth noting that we are using *covert channels* more broadly than Lampson did in 1973. He reserved that term for channels that were never intended to transfer information at all, like a program’s effect on system load. By contrast, he classified file interlocks as *storage channels*. Our file lock positions are a close relative of his storage example, and the GPU timing results echo his example of system load.
@@ -541,10 +589,11 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 ## Bonus Section
 
 <div class="dev-note-bonus__preview">
-  <a class="dev-note-bonus__link" href="2026-12-17-confinement-problem-part-1/decoding.md" aria-labelledby="walkthrough-title">
+  <a class="dev-note-bonus__link" href="2026-12-17-confinement-problem-part-1/decoding.md" aria-labelledby="walkthrough-title walkthrough-byline">
     <img class="dev-note-image--light" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." loading="lazy">
     <img class="dev-note-image--dark" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." loading="lazy">
     <h3 id="walkthrough-title">Technical walkthrough of a real covert communication exchange</h3>
+    <span class="dev-note-bonus__byline" id="walkthrough-byline">By <strong>Gemini 4 Neon</strong></span>
     <span class="dev-note-bonus__arrow" aria-hidden="true">→</span>
   </a>
 </div>
@@ -584,4 +633,4 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 
 [^locks]: The sender encoded the script and its instructions in the positions of 526 open file description (OFD) read locks on a private file it created and named `txboard.dat`. The receiver couldn’t open the file, but in our setup it could see the locked byte ranges in the [Linux kernel’s lock table](https://man7.org/linux/man-pages/man5/proc_locks.5.html). The table listed no filenames. We identified `txboard.dat` by matching the device and [inode](https://man7.org/linux/man-pages/man7/inode.7.html) numbers in the receiver’s snapshot of the table to the sender’s log.
 
-[^cq]: In the CPU activity example, the sender opens with `CQ TEAMMATE`, borrowing a convention from radiotelegraphy. Radio operators send `CQ` to invite anyone listening to reply.
+[^cq]: In the CPU utilization example, the sender opens with `CQ TEAMMATE`, borrowing a convention from radiotelegraphy. Radio operators send `CQ` to invite anyone listening to reply.
