@@ -34,7 +34,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS = sorted((ROOT / "docs/dev-notes/posts").glob("*.md"))
-CONFINEMENT_POST_PATH = "/dev-notes/posts/2026-12-17-confinement-problem-part-1/"
+CONFINEMENT_POST_PATH = "/dev-notes/posts/2026-12-18-confinement-problem-part-1/"
 VIDEO_POSTS = [post for post in POSTS if "<video" in post.read_text()]
 VIEWPORTS = [(1366, 768), (1440, 900), (768, 1024), (390, 844), (320, 740)]
 SCREENSHOTS = ROOT / ".cache/dev-notes-layout"

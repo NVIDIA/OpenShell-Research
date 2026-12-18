@@ -120,8 +120,9 @@ Describe the work and evidence.
 
 For a series, add `series_part: 1` to the first post and increment the number
 for each installment. Keep the number out of `title`. The renderer puts it above
-the article title and appends it in parentheses to the title on index cards
-and in navigation.
+the article title and appends it after an en dash to the title on index cards
+and in navigation ("Title – Part 1"). Write hand-written references to a series
+post the same way.
 
 Use a real author ID and an existing image, or omit both hero fields. `subtitle`
 is optional and separate from the index's `description`. The renderer generates

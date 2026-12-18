@@ -291,7 +291,7 @@ def render_card_copy(post: dict[str, Any]) -> str:
     description = require_string(metadata, "description", path)
     category = require_category(metadata, path)
     part = series_label(metadata, path)
-    part_html = f' <span class="dev-note-card__part">({part})</span>' if part else ""
+    part_html = f' <span class="dev-note-card__part">– {part}</span>' if part else ""
     authors = post["authors"]
     return f"""      <div class="dev-note-card__copy">
         <div class="dev-note-card__meta">
@@ -433,7 +433,7 @@ def update_index(posts: list[dict[str, Any]]) -> None:
 
 
 def toml_string(value: str) -> str:
-    return json.dumps(value)
+    return json.dumps(value, ensure_ascii=False)
 
 
 def render_nav(posts: list[dict[str, Any]]) -> str:
@@ -446,7 +446,7 @@ def render_nav(posts: list[dict[str, Any]]) -> str:
         title = require_string(metadata, "title", post["path"])
         part = series_label(metadata, post["path"])
         if part:
-            title = f"{title} ({part})"
+            title = f"{title} – {part}"
         relative_path = post["path"].relative_to(ROOT / "docs").as_posix()
         suffix = "," if index < len(posts) - 1 else ""
         entries.append(f"      {{{toml_string(title)} = {toml_string(relative_path)}}}{suffix}")

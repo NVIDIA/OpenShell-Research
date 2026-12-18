@@ -54,9 +54,9 @@ def test_series_number_appears_above_title_and_identifies_note_in_navigation(pos
     header = renderer.render_post_header(post)
     card = renderer.render_card_copy(post)
     assert '<p class="dev-note-part">Part 2</p>\n\n# A note\n' in header
-    assert '<h3>A note <span class="dev-note-card__part">(Part 2)</span></h3>' in card
+    assert '<h3>A note <span class="dev-note-card__part">– Part 2</span></h3>' in card
     assert card.count("Part 2") == 1
-    assert '"A note (Part 2)"' in renderer.render_nav([post])
+    assert '"A note – Part 2"' in renderer.render_nav([post])
 
 
 @pytest.mark.parametrize("part", ["0", "-1", "1.5", "Part 1"])
