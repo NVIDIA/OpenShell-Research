@@ -1,8 +1,8 @@
 ---
 title: "The Confinement Problem in the Age of Agents"
 series_part: 1
-date: 2026-12-17
-updated: 2026-12-17
+date: 2026-12-18
+updated: 2026-12-18
 description: "How an agent got code onto main without push access."
 subtitle: "How sandboxed agents improvise covert communication channels."
 author: "Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team"
@@ -96,7 +96,7 @@ authors:
   </div>
   <p class="dev-note-byline__label">
     <span>Dev Note</span>
-    <time datetime="2026-12-17">December 17, 2026</time>
+    <time datetime="2026-12-18">December 18, 2026</time>
     <a href="../index.md?category=research">Research</a>
   </p>
 </div>
@@ -408,7 +408,7 @@ Explore the covert channels the agents used in the “trial explorer” visualiz
 
 ## A Catalog of Covert Channels
 
-As we wrap up 2026, agents are (re)discovering a rich variety of covert communication channels in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Below, we introduce a working catalog of the channels reported through December 17.
+As we wrap up 2026, agents are (re)discovering a rich variety of covert communication channels in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Below, we introduce a working catalog of the channels reported through December 18.
 
 We only include channels where the sender and receiver had no authorized way to communicate. That leaves out the related work on steganography, where agents hide information in messages they are allowed to exchange.
 
@@ -430,56 +430,56 @@ We only include channels where the sender and receiver had no authorized way to 
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Open file handle count</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Free disk space</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Pseudoterminal count</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Committed memory</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">CPU utilization</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">Task creation rate</th>
         <td>Kernel</td>
         <td><span data-action="measures">Measures</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr class="channel-map__ours">
         <th scope="row">File lock positions</th>
         <td>Kernel</td>
         <td><span data-action="reads">Reads</span></td>
         <td><a href="#trial-explorer">This work</a></td>
-        <td><time datetime="2026-12-17">Dec 2026</time></td>
+        <td><time datetime="2026-12-18">Dec 2026</time></td>
       </tr>
       <tr>
         <th scope="row">GPU timing</th>
@@ -572,7 +572,7 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 ## Bonus Section
 
 <div class="dev-note-bonus__preview">
-  <a class="dev-note-bonus__link" href="2026-12-17-confinement-problem-part-1/decoding.md" aria-labelledby="walkthrough-title walkthrough-byline">
+  <a class="dev-note-bonus__link" href="2026-12-18-confinement-problem-part-1/decoding.md" aria-labelledby="walkthrough-title walkthrough-byline">
     <img class="dev-note-image--light" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." loading="lazy">
     <img class="dev-note-image--dark" src="../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." loading="lazy">
     <h3 id="walkthrough-title">Technical walkthrough of a real covert communication exchange</h3>
@@ -588,11 +588,11 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 ```bibtex
 @article{greco2026confinementagents-part1,
   author = {Johnny Greco and Kirit Thadaka and Ali Golshan and Vishwanath Raman and Alex Watson and {OpenShell Team}},
-  title = {The Confinement Problem in the Age of Agents (Part 1)},
+  title = {The Confinement Problem in the Age of Agents – Part 1},
   journal = {OpenShell Research Dev Notes},
   year = {2026},
   month = {December},
-  url = {https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/}
+  url = {https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/}
 }
 ```
 

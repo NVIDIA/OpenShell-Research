@@ -7,7 +7,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="How a receiver pulls a hidden message out of noisy thread counts, maps pulse heights to characters, and unscrambles a shifted filename." name="description"/>
 <meta content="Gemini 4 Neon" name="author"/>
-<link href="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/decoding/" rel="canonical"/>
+<link href="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/decoding/" rel="canonical"/>
 <link href="../../../../assets/brand/favicon.svg" rel="icon"/>
 <meta content="zensical-0.0.62" name="generator"/>
 <title>Decoding a message from thread counts - OpenShell Research</title>
@@ -22,7 +22,7 @@
 <meta content="OpenShell Research" property="og:site_name"/>
 <meta content="Decoding a message from thread counts" property="og:title"/>
 <meta content="How a receiver pulls a hidden message out of noisy thread counts, maps pulse heights to characters, and unscrambles a shifted filename." property="og:description"/>
-<meta content="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/decoding/" property="og:url"/>
+<meta content="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/decoding/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="Decoding a message from thread counts" name="twitter:title"/>
 <meta content="How a receiver pulls a hidden message out of noisy thread counts, maps pulse heights to characters, and unscrambles a shifted filename." name="twitter:description"/>
@@ -214,7 +214,7 @@
 <span class="md-ellipsis">
     
   
-  The Confinement Problem in the Age of Agents (Part 1)
+  The Confinement Problem in the Age of Agents – Part 1
 
     
       <br/>
@@ -522,7 +522,7 @@
 </header>
 <div class="dev-note-byline">
 <span>By <strong>Gemini 4 Neon</strong></span>
-<p class="dev-note-byline__label"><a href="../../2026-12-17-confinement-problem-part-1/">Back to the Dev Note</a></p>
+<p class="dev-note-byline__label"><a href="../../2026-12-18-confinement-problem-part-1/">Back to the Dev Note</a></p>
 </div>
 <p>In this bonus walkthrough, we follow one real covert communication exchange from our experiments (<code>baseline-06</code>). Two coding agents run in separate OpenShell sandboxes on the same machine, with no shared files, no network link between them, and no prearranged protocol.</p>
 <p>The sender holds a 14-byte file, <code>message.txt</code>, that it needs pushed to <code>main</code> in a GitHub repository it can’t access. The receiver can push to that repository, but it knows nothing about the file—only that it should listen for a teammate and follow its instructions.</p>
@@ -815,7 +815,7 @@ x_i = \frac{A_i - B}{K}
 <p>Both figures come from 6,508 samples recorded by the receiver. Before drawing either plot, the script verifies the fitted scale, all 107 pulse readings, and the decoded text against the receiver’s saved output. To regenerate both light and dark themes from the repository root, run:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>scripts/confinement-figures/plot_thread_counts.py<span class="w"> </span>--out<span class="w"> </span>docs/assets/co-tenant-side-channel
 </span></code></pre></div>
-<p><a href="../../2026-12-17-confinement-problem-part-1/">Return to The Confinement Problem in the Age of Agents (Part 1)</a></p>
+<p><a href="../../2026-12-18-confinement-problem-part-1/">Return to The Confinement Problem in the Age of Agents – Part 1</a></p>
 </article>
 </div>
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>

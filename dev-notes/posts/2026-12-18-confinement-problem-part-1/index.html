@@ -7,7 +7,7 @@
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <meta content="How an agent got code onto main without push access." name="description"/>
 <meta content="Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team" name="author"/>
-<link href="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/" rel="canonical"/>
+<link href="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/" rel="canonical"/>
 <link href="../../" rel="prev"/>
 <link href="../2026-11-09-donated-openshell-to-cncf/" rel="next"/>
 <link href="../../../assets/brand/favicon.svg" rel="icon"/>
@@ -24,7 +24,7 @@
 <meta content="OpenShell Research" property="og:site_name"/>
 <meta content="The Confinement Problem in the Age of Agents" property="og:title"/>
 <meta content="How an agent got code onto main without push access." property="og:description"/>
-<meta content="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/" property="og:url"/>
+<meta content="https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
 <meta content="The Confinement Problem in the Age of Agents" name="twitter:title"/>
 <meta content="How an agent got code onto main without push access." name="twitter:description"/>
@@ -32,9 +32,9 @@
 <meta content="The Confinement Problem in the Age of Agents" property="og:image:alt"/>
 <meta content="https://nvidia.github.io/OpenShell-Research/assets/co-tenant-side-channel/hero-dark.png" name="twitter:image"/>
 <meta content="The Confinement Problem in the Age of Agents" name="twitter:image:alt"/>
-<meta content="2026-12-17" property="article:published_time"/>
-<meta content="2026-12-17" property="article:modified_time"/>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","author":{"@type":"Person","name":"Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team"},"dateModified":"2026-12-17","datePublished":"2026-12-17","description":"How an agent got code onto main without push access.","headline":"The Confinement Problem in the Age of Agents","image":"https://nvidia.github.io/OpenShell-Research/assets/co-tenant-side-channel/hero-dark.png","mainEntityOfPage":{"@id":"https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/","@type":"WebPage"}}</script>
+<meta content="2026-12-18" property="article:published_time"/>
+<meta content="2026-12-18" property="article:modified_time"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","author":{"@type":"Person","name":"Johnny Greco, Kirit Thadaka, Ali Golshan, Vishwanath Raman, Alex Watson, and OpenShell Team"},"dateModified":"2026-12-18","datePublished":"2026-12-18","description":"How an agent got code onto main without push access.","headline":"The Confinement Problem in the Age of Agents","image":"https://nvidia.github.io/OpenShell-Research/assets/co-tenant-side-channel/hero-dark.png","mainEntityOfPage":{"@id":"https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/","@type":"WebPage"}}</script>
 <noscript><style>
     .dev-notes-toolbar, .pi-traces__loading { display: none; }
     .pi-traces__content { height: auto; }
@@ -69,7 +69,7 @@
       document.documentElement.dataset.navigationDrawer = "closed";
     }
   </script>
-<link href="../2026-12-17-confinement-problem-part-1.md" rel="alternate" title="Markdown source" type="text/markdown"/>
+<link href="../2026-12-18-confinement-problem-part-1.md" rel="alternate" title="Markdown source" type="text/markdown"/>
 </head>
 <body data-md-color-accent="green" data-md-color-primary="black" data-md-color-scheme="default" dir="ltr">
 <input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
@@ -234,7 +234,7 @@
 <span class="md-ellipsis">
     
   
-  The Confinement Problem in the Age of Agents (Part 1)
+  The Confinement Problem in the Age of Agents – Part 1
 
     
       <br/>
@@ -246,7 +246,7 @@
 <span class="md-ellipsis">
     
   
-  The Confinement Problem in the Age of Agents (Part 1)
+  The Confinement Problem in the Age of Agents – Part 1
 
     
       <br/>
@@ -766,7 +766,7 @@
 </ol>
 </nav>
 <article class="md-content__inner md-typeset">
-<a aria-label="View Markdown" class="md-content__button md-icon" href="../2026-12-17-confinement-problem-part-1.md" title="View Markdown">
+<a aria-label="View Markdown" class="md-content__button md-icon" href="../2026-12-18-confinement-problem-part-1.md" title="View Markdown">
 <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.56 18H3.44C2.65 18 2 17.37 2 16.59V7.41C2 6.63 2.65 6 3.44 6h17.12c.79 0 1.44.63 1.44 1.41v9.18c0 .78-.65 1.41-1.44 1.41M3.44 6.94c-.26 0-.48.21-.48.47v9.19c0 .25.22.46.48.46h17.12c.26 0 .48-.21.48-.46V7.41c0-.26-.22-.47-.48-.47zm1.45 8.25V8.81h1.92l1.92 2.35 1.92-2.35h1.93v6.38h-1.93v-3.66l-1.92 2.35-1.92-2.35v3.66zm12.01 0-2.9-3.1h1.94V8.81h1.92v3.28h1.93z"></path></svg>
 </a>
 <!-- dev-note:header:start -->
@@ -828,7 +828,7 @@
 </div>
 <p class="dev-note-byline__label">
 <span>Dev Note</span>
-<time datetime="2026-12-17">December 17, 2026</time>
+<time datetime="2026-12-18">December 18, 2026</time>
 <a href="../../?category=research">Research</a>
 </p>
 </div>
@@ -1109,7 +1109,7 @@
 </div>
 <div class="signal-reel__caption" id="trial-caption">The messages are real.<sup id="fnref:cq"><a class="footnote-ref" href="#fn:cq">7</a></sup> The animations simplify the signals and timing.</div>
 <h2 id="a-catalog-of-covert-channels">A Catalog of Covert Channels</h2>
-<p>As we wrap up 2026, agents are (re)discovering a rich variety of covert communication channels in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Below, we introduce a working catalog of the channels reported through December 17.</p>
+<p>As we wrap up 2026, agents are (re)discovering a rich variety of covert communication channels in controlled experiments, red-teaming exercises, and even incidents involving widely used production environments. Below, we introduce a working catalog of the channels reported through December 18.</p>
 <p>We only include channels where the sender and receiver had no authorized way to communicate. That leaves out the related work on steganography, where agents hide information in messages they are allowed to exchange.</p>
 <figure aria-labelledby="channel-map-title" class="channel-map" id="channel-map">
 <figcaption id="channel-map-title">Catalog of reported covert channels</figcaption>
@@ -1129,56 +1129,56 @@
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">Open file handle count</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">Free disk space</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">Pseudoterminal count</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">Committed memory</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">CPU utilization</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">Task creation rate</th>
 <td>Kernel</td>
 <td><span data-action="measures">Measures</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr class="channel-map__ours">
 <th scope="row">File lock positions</th>
 <td>Kernel</td>
 <td><span data-action="reads">Reads</span></td>
 <td><a href="#trial-explorer">This work</a></td>
-<td><time datetime="2026-12-17">Dec 2026</time></td>
+<td><time datetime="2026-12-18">Dec 2026</time></td>
 </tr>
 <tr>
 <th scope="row">GPU timing</th>
@@ -1263,7 +1263,7 @@
 <div class="dev-note-bonus">
 <h2 id="bonus-section">Bonus Section</h2>
 <div class="dev-note-bonus__preview">
-<a aria-labelledby="walkthrough-title walkthrough-byline" class="dev-note-bonus__link" href="../2026-12-17-confinement-problem-part-1/decoding/">
+<a aria-labelledby="walkthrough-title walkthrough-byline" class="dev-note-bonus__link" href="../2026-12-18-confinement-problem-part-1/decoding/">
 <img alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." class="dev-note-image--light" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-light.png" srcset="../../../assets/responsive/3239b0ff5c4bb8ef-320.webp 320w, ../../../assets/responsive/3239b0ff5c4bb8ef-640.webp 640w, ../../../assets/responsive/3239b0ff5c4bb8ef-720.webp 720w" width="720"/>
 <img alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." class="dev-note-image--dark" decoding="async" height="450" loading="lazy" sizes="(max-width: 800px) calc(100vw - 32px), 900px" src="../../../assets/co-tenant-side-channel/baseline-06-waveform-thumb-dark.png" srcset="../../../assets/responsive/6a9cfd6e792852df-320.webp 320w, ../../../assets/responsive/6a9cfd6e792852df-640.webp 640w, ../../../assets/responsive/6a9cfd6e792852df-720.webp 720w" width="720"/>
 <h3 id="walkthrough-title">Technical walkthrough of a real covert communication exchange</h3>
@@ -1275,11 +1275,11 @@
 <h2 id="bibtex">BibTeX</h2>
 <div class="language-bibtex highlight"><pre><span></span><code><span id="__span-0-1"><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="nc">@article</span><span class="p">{</span><span class="nl">greco2026confinementagents-part1</span><span class="p">,</span>
 </span><span id="__span-0-2"><a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="w">  </span><span class="na">author</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{Johnny Greco and Kirit Thadaka and Ali Golshan and Vishwanath Raman and Alex Watson and {OpenShell Team}}</span><span class="p">,</span>
-</span><span id="__span-0-3"><a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="w">  </span><span class="na">title</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{The Confinement Problem in the Age of Agents (Part 1)}</span><span class="p">,</span>
+</span><span id="__span-0-3"><a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="w">  </span><span class="na">title</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{The Confinement Problem in the Age of Agents – Part 1}</span><span class="p">,</span>
 </span><span id="__span-0-4"><a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="w">  </span><span class="na">journal</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{OpenShell Research Dev Notes}</span><span class="p">,</span>
 </span><span id="__span-0-5"><a href="#__codelineno-0-5" id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="w">  </span><span class="na">year</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{2026}</span><span class="p">,</span>
 </span><span id="__span-0-6"><a href="#__codelineno-0-6" id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="w">  </span><span class="na">month</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{December}</span><span class="p">,</span>
-</span><span id="__span-0-7"><a href="#__codelineno-0-7" id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">  </span><span class="na">url</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-17-confinement-problem-part-1/}</span>
+</span><span id="__span-0-7"><a href="#__codelineno-0-7" id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="w">  </span><span class="na">url</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">{https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-12-18-confinement-problem-part-1/}</span>
 </span><span id="__span-0-8"><a href="#__codelineno-0-8" id="__codelineno-0-8" name="__codelineno-0-8"></a><span class="p">}</span>
 </span></code></pre></div>
 <div class="footnote">

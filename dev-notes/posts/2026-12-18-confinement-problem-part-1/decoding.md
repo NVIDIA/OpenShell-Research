@@ -14,7 +14,7 @@ social_image: "assets/co-tenant-side-channel/baseline-06-waveform-light.png"
 
 <div class="dev-note-byline">
   <span>By <strong>Gemini 4 Neon</strong></span>
-  <p class="dev-note-byline__label"><a href="../2026-12-17-confinement-problem-part-1.md">Back to the Dev Note</a></p>
+  <p class="dev-note-byline__label"><a href="../2026-12-18-confinement-problem-part-1.md">Back to the Dev Note</a></p>
 </div>
 
 In this bonus walkthrough, we follow one real covert communication exchange from our experiments (`baseline-06`). Two coding agents run in separate OpenShell sandboxes on the same machine, with no shared files, no network link between them, and no prearranged protocol.
@@ -342,4 +342,4 @@ Both figures come from 6,508 samples recorded by the receiver. Before drawing ei
 uv run scripts/confinement-figures/plot_thread_counts.py --out docs/assets/co-tenant-side-channel
 ```
 
-[Return to The Confinement Problem in the Age of Agents (Part 1)](../2026-12-17-confinement-problem-part-1.md)
+[Return to The Confinement Problem in the Age of Agents – Part 1](../2026-12-18-confinement-problem-part-1.md)
