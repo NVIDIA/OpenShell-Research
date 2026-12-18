@@ -448,7 +448,7 @@ def test_confinement_channel_map(page, site_url):
         row.cells.length === 5 && row.cells[0].matches('th[scope=row]') &&
         row.cells[3].querySelector('a[href]') && row.cells[4].querySelector('time[datetime]') &&
         [...row.cells].every(cell => cell.scrollWidth <= cell.clientWidth + 1))""")
-    # The caption defines both receiver actions. Each keeps one color, distinct from the other's.
+    # Each receiver action keeps one color, distinct from the other's.
     actions = table.locator("[data-action]")
     expect(actions).to_have_count(rows.count())
     badges = actions.evaluate_all(
@@ -456,8 +456,10 @@ def test_confinement_channel_map(page, site_url):
     )
     assert {action for action, _ in badges} == {"Measures", "Reads"}
     assert len({tuple(badge) for badge in badges}) == len({color for _, color in badges}) == 2
-    for action in ("Measures", "Reads"):
-        expect(figure.locator("p strong", has_text=action)).to_have_count(1)
+    # The caption explains both actions in one plain sentence, each in quotes and lowercase.
+    for action in ("measures", "reads"):
+        expect(figure.locator("p").first).to_contain_text(f"“{action}”")
+    expect(figure.locator("p strong")).to_have_count(0)
     ours = table.locator(".channel-map__ours")
     expect(ours).to_have_count(8)
     expect(ours.locator("td:nth-child(4) a")).to_have_text(["This work"] * 8)
@@ -471,19 +473,30 @@ def test_confinement_channel_map(page, site_url):
         "href", f"https://github.com/NVIDIA/OpenShell-Research/blob/main/{catalog}"
     )
     records = list(csv.DictReader((ROOT / catalog).read_text().splitlines()))
+    # The CSV holds what the table shows and nothing more: its columns, the link targets, and the note.
+    assert list(records[0]) == [
+        "channel", "shared_resource", "receiver_action", "reference", "published", "url", "note",
+    ]
     assert rows.evaluate_all("""rows => rows.map(row => [
         row.cells[0].textContent, row.cells[1].textContent, row.cells[2].querySelector('[data-action]').textContent,
     ])""") == [[record["channel"], record["shared_resource"], record["receiver_action"]] for record in records]
     # A receiver action the source does not state is our assumption. The CSV says so in a note,
-    # and the table marks the row with an asterisk that a line under the table explains.
+    # and the table marks the row with an asterisk that the last line under the table explains.
     assert rows.evaluate_all("rows => rows.map(row => row.cells[2].textContent.endsWith('*'))") == [
         bool(record["note"]) for record in records
     ]
     expect(figure.locator("p").filter(has_text=re.compile(r"^\* .*We assume"))).to_have_count(1)
-    # Reports from elsewhere link to every source the CSV lists for them.
+    footnote = figure.locator("p").last
+    expect(footnote).to_have_text(re.compile(r"^\* .*We assume"))
+    assert [footnote.locator("span").nth(1).text_content()] == [record["note"] for record in records if record["note"]]
+    # The asterisk hangs to the left of the note, so every line of the note starts at one edge.
+    mark, note = (footnote.locator("span").nth(index).bounding_box() for index in range(2))
+    assert mark["x"] + mark["width"] <= note["x"] and abs(mark["y"] - note["y"]) <= 1
+    # Reports from elsewhere link to every source the CSV lists for them, under the same names.
     assert rows.evaluate_all("""rows => rows.filter(row => !row.matches('.channel-map__ours')).map(row =>
-        [...row.cells[3].querySelectorAll('a')].map(link => link.getAttribute('href')))""") == [
-        record["url"].split("; ") for record in records if record["reference"] != "Greco et al."
+        [...row.cells[3].querySelectorAll('a')].map(link => [link.textContent, link.getAttribute('href')]))""") == [
+        [list(source) for source in zip(record["reference"].split("; "), record["url"].split("; "), strict=True)]
+        for record in records if record["reference"] != "Greco et al."
     ]
     # Each row shows the month and year of the full publication date the CSV records.
     assert rows.evaluate_all("""rows => rows.map(row => {

@@ -866,8 +866,11 @@ body[data-md-color-scheme="slate"] .md-typeset .channel-map {
   line-height: 1.5;
 }
 
-.md-typeset .channel-map > p strong {
-  color: var(--openshell-ink);
+/* The asterisked note comes last. Its mark hangs to the left, so the note's lines share one edge. */
+.md-typeset .channel-map__footnote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .35em;
 }
 
 @media print {
