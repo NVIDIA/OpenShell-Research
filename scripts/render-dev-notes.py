@@ -446,7 +446,7 @@ def render_nav(posts: list[dict[str, Any]]) -> str:
         title = require_string(metadata, "title", post["path"])
         part = series_label(metadata, post["path"])
         if part:
-            title = f"{title} ({part})"
+            title = f"{title} – {part}"
         relative_path = post["path"].relative_to(ROOT / "docs").as_posix()
         suffix = "," if index < len(posts) - 1 else ""
         entries.append(f"      {{{toml_string(title)} = {toml_string(relative_path)}}}{suffix}")
