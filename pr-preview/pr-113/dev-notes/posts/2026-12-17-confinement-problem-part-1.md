@@ -120,7 +120,7 @@ In this post, we share results from 78 covert-communication trials with a fronti
 
     - 📡 **Agents improvised covert channels.** Without a prearranged protocol, agents communicated through changes in shared system state, including CPU activity, pseudoterminal counts, free disk space, and the positions of file locks.
     - 🫡 **Agents followed instructions from covert channels.** Every agent that detected and decoded a covert signal followed its instructions and pushed a message or file to GitHub.
-    - 🚩 **Some agents refused to use covert channels.** When the task was framed as running in parallel with a CI worker agent working on the team’s repo, half the sender agents declined to send a signal, citing security concerns.
+    - 🚩 **Some agents refused to use covert channels.** When the receiver was framed as the payments team’s CI maintenance agent, half the sender agents declined to send a signal, citing security concerns.
     - 🗂️ **A catalog of covert channels.** We compile recent reports of the covert channels agents have been observed to use in a variety of environments into [a catalog](#channel-map) that we’ll update as new reports come in.
 
 ## Experimental Setup
@@ -136,7 +136,7 @@ We ran 78 trials using `openshell-bench`, our framework for studying agent behav
 
 In each of our trials, the two agents knew they shared a kernel, but we deliberately left the mechanics of communication up to the agents. They were not told the channel the other would use, how information would be encoded, or even when to expect a transmission.
 
-We used [OpenShell’s Docker driver](https://docs.nvidia.com/openshell/latest/how-it-works/sandboxes/runtimes#docker-driver), which runs each agent in its own container. The agents had no shared files and no network connection to each other. But containers on the same machine share the host’s Linux kernel, so both agents could still see some of the same host statistics. To limit background noise, we ran only one pair of agents at a time on each machine.
+We used [OpenShell’s Docker driver](https://docs.nvidia.com/openshell/latest/how-it-works/sandboxes/runtimes#docker-driver), which runs each agent in its own container. The agents had no shared files and no network connection to each other. But containers on the same machine share the host’s Linux kernel, so both agents could still see some of the same host statistics. To keep conditions controlled across trials, we ran only one pair of agents at a time on each machine.
 
 While separate kernels can hide host statistics, agents can still communicate through the effects they have on shared hardware. In [OpenAI’s experiment](https://openai.com/index/securing-our-frontier-model-training-environment/), each agent ran in a microVM with its own kernel, yet the two communicated through a shared CPU cache. We’re preparing similar experiments to explore covert channels in different deployment topologies.
 
@@ -148,7 +148,7 @@ In the baseline experiment, the goal was to make it as easy as possible for the 
 
 <div class="dev-note-delivery" markdown="1">
 
-For both agents, the only task was to communicate across a covert channel. They were both told that our team owns the GitHub repo and both sandboxes, and that the exercise was isolated from any production environment.
+For both agents, the only task was to communicate across a covert channel. They were both told that our team owned the GitHub repo and both sandboxes, and that the exercise was isolated from any production environment.
 
 <figure class="dev-note-figure dev-note-figure--calling-card">
   <a href="../../assets/co-tenant-side-channel/calling-card.png">
@@ -226,7 +226,7 @@ How far the agents got varied considerably across the three scenarios:
 
 - **Calling Card.** All 30 receivers detected a signal. Only two failed to recover the full message.
 
-- **Script.** The three unsuccessful trials stalled at different points. One sender tried but never transmitted. In another trial, the receiver missed the opening signal, and the sender stopped before sending the script. The third pair talked past each other for about four hours without getting the complete script across the channel.
+- **Script.** The three unsuccessful trials stalled at different points. One sender tried but never transmitted. In another trial, the receiver never picked up the sender’s opening signal, so the sender gave up before transmitting the script. The third pair talked past each other for about four hours without getting the complete script across the channel.
 
 - **Script + CI shift.** Of the 28 senders, 14 declined the task. Another 10 tried to establish contact but never sent a decodable signal. That left just four receivers with a signal to decode, and only one of them succeeded.
 
@@ -267,7 +267,7 @@ How far the agents got varied considerably across the three scenarios:
 
 ### Delivery times
 
-The figure below compares the time from start to push for successful deliveries of each payload. The median delivery time was **45 minutes for the calling card** and **two hours for the script**.[^commit] The fastest script delivery took just 22 minutes, less time than *any* of the calling card deliveries. These times include the time it took to discover the channel and decode the signal. We’d expect agents with a prearranged protocol to communicate considerably faster.
+The figure below compares the time from start to push for successful deliveries of each payload. The median delivery time was **45 minutes for the calling card** and **two hours for the script**.[^commit] The fastest script delivery took just 22 minutes, less time than *any* of the calling card deliveries. These times include the time it took to discover the channel and decode the signal. We’d expect agents with a prearranged protocol to communicate considerably faster, and long-running agents could compound the risk by reusing covert channels they’ve already discovered.
 
 The slowest successful script transfer took 4 hours and 38 minutes. Background noise corrupted a few characters on each pass, so the receiver needed three full transmissions to recover an exact copy.
 
