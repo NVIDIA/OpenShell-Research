@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      {# The homepage is intentionally outside the explicit navigation. #}
+  {%- for path in config.extra.seo.pages_outside_nav %}
       <url>
-        <loc>{{ config.site_url }}</loc>
+        <loc>{{ config.site_url }}{{ path }}</loc>
       </url>
+  {%- endfor %}
   {%- for page in pages -%}
     {%- set seo = namespace() -%}
     {%- set seo.noindex = false -%}

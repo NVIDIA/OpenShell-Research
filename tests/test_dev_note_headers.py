@@ -41,11 +41,29 @@ def test_new_post_gets_header_without_manual_markup_and_is_idempotent(post):
     once = post["path"].read_text()
     assert once.endswith(original_body)
     assert once.count("# A note\n") == 1
+    assert "dev-note-part" not in once
     assert once.count(renderer.HEADER_START) == 1
     assert once.count(renderer.BYLINE_START) == 1
     _, _, post["body"] = renderer.parse_frontmatter(once, post["path"])
     renderer.update_post_header(post)
     assert post["path"].read_text() == once
+
+
+def test_series_number_appears_above_title_and_identifies_note_in_navigation(post):
+    post["metadata"]["series_part"] = "2"
+    header = renderer.render_post_header(post)
+    card = renderer.render_card_copy(post)
+    assert '<p class="dev-note-part">Part 2</p>\n\n# A note\n' in header
+    assert '<h3>A note <span class="dev-note-card__part">(Part 2)</span></h3>' in card
+    assert card.count("Part 2") == 1
+    assert '"A note (Part 2)"' in renderer.render_nav([post])
+
+
+@pytest.mark.parametrize("part", ["0", "-1", "1.5", "Part 1"])
+def test_series_number_requires_a_positive_integer(post, part):
+    post["metadata"]["series_part"] = part
+    with pytest.raises(ValueError, match="series_part"):
+        renderer.render_post_header(post)
 
 
 def test_metadata_controls_order_and_escapes_subtitle_and_image_alt(post):
@@ -60,6 +78,17 @@ def test_metadata_controls_order_and_escapes_subtitle_and_image_alt(post):
     assert 'Why &lt;tools&gt; matter &amp; work.' in result
     assert 'class="dev-note-image--dark" href="dark.svg"' in result
     assert 'class="dev-note-image--light" href="hero.svg"' in result
+
+
+def test_padded_hero_keeps_original_links_and_index_artwork(post):
+    post["metadata"].update(hero_image="hero.svg", hero_image_dark="dark.svg", hero_image_alt="Diagram")
+    card = renderer.render_card_visual(post)
+    assert "dev-note-figure--padded" not in renderer.render_post_header(post)
+    post["metadata"]["hero_image_padded"] = "true"
+    header = renderer.render_post_header(post)
+    assert "dev-note-figure--padded" in header
+    assert 'href="hero.svg"' in header and 'href="dark.svg"' in header
+    assert renderer.render_card_visual(post) == card
 
 
 @pytest.mark.parametrize("metadata, error", [
@@ -150,6 +179,13 @@ def test_browse_filters_include_empty_categories_and_all_coauthors(post):
     assert result.count('value="grace"') == 1
     assert "Grace &amp; Co" in result
     assert 'data-authors="[&quot;ada&quot;, &quot;grace&quot;]"' in renderer.render_card_filter_data(post)
+
+
+def test_author_lists_use_a_serial_comma_for_three_or_more_authors():
+    authors = [{"name": name, "github": name.lower()} for name in ("Ada", "Grace", "Mary")]
+    assert renderer.author_label(authors[:2]) == "Authors: Ada and Grace"
+    assert renderer.author_label(authors) == "Authors: Ada, Grace, and Mary"
+    assert ">Ada, Grace, and Mary</span>" in renderer.render_card_authors(authors)
 
 
 def test_byline_links_use_the_index_source_and_encode_author_ids(post):
