@@ -7,6 +7,7 @@
   --yes: #116d55;
   --gap: clamp(12px, 3cqi, 24px);
   container-type: inline-size;
+  contain: layout style;
   margin-block: 1.6rem 0;
   scroll-margin-top: calc(var(--openshell-header-height, 4rem) + 12px);
   font: 0.8rem/1.45 var(--openshell-sans);
@@ -182,6 +183,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
   display: grid;
   grid-template-columns: 17% 1fr 17% 14% 17%;
   gap: 0;
+  contain: layout style;
   padding: clamp(10px, 2cqi, 16px);
   background: var(--openshell-paper);
   border: 1px solid var(--openshell-rule);
@@ -354,6 +356,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 .signal-reel__track {
   position: relative;
   overflow: clip;
+  contain: layout style paint;
   height: 100%;
   min-height: 68px;
 }
@@ -577,7 +580,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
   display: none;
 }
 /* Use the same blue tick in the key and on the map. */
-.signal-reel__channel:has([data-resource="locks"]:not([data-reply])) .signal-reel__resource::before {
+.signal-reel__resource[data-lock-key]::before {
   content: "";
   display: inline-block;
   width: 1.4em;
@@ -619,13 +622,14 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 }
 .signal-reel__lens {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
+  left: 0;
+  top: 0;
   translate: -50% -50%;
   width: var(--lens);
   height: var(--lens);
   overflow: visible;
   pointer-events: none;
+  will-change: transform;
 }
 .signal-reel__fragment {
   display: flex;
@@ -700,14 +704,25 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 .signal-reel__track[data-resource="handles"] .signal-reel__bars i:nth-child(n+13) { display: none; }
 
 /* Each column represents a separate observation window. */
+.signal-reel__track[data-resource="processes"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 10% 32% 6%;
+  height: 1px;
+  background: var(--openshell-rule-strong);
+  pointer-events: none;
+}
+/* The bars stop one pixel short of the track's ::before, which is their axis.
+   The axis is drawn there, and not as their border, so that it stays put
+   while the script slides the bars along; ::before, so that the bars are
+   painted over it as they were over the border. */
 .signal-reel__track[data-resource="processes"] .signal-reel__bars {
   display: flex;
-  inset: 4% 10% 32% 6%;
-  border-bottom: 1px solid var(--openshell-rule-strong);
+  inset: 4% 10% calc(32% + 1px) 6%;
+  will-change: transform;
 }
 .signal-reel__track[data-resource="processes"] .signal-reel__bars i {
   flex: 1;
-  translate: var(--shift) 0;
   transform-origin: bottom;
   transform: scaleY(var(--level));
   border-inline-end: 1px solid var(--openshell-paper);
@@ -728,6 +743,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
   display: flex;
   align-items: center;
   gap: 8px;
+  contain: layout style;
 }
 
 .signal-reel__readout {
@@ -749,6 +765,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  contain: layout style;
   padding: 12px clamp(10px, 2cqi, 16px);
   background: var(--openshell-paper);
   border: 1px solid var(--openshell-rule);
@@ -763,7 +780,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 }
 
 .signal-reel__inspection > div { grid-area: 1 / 1; }
-.signal-reel__animation[data-waiting] .signal-reel__inspection:not(:has([data-listening])),
+.signal-reel__animation[data-waiting] .signal-reel__inspection:not([data-listening]),
 .signal-reel__animation:not([data-phase="extract"]) .signal-reel__extract,
 .signal-reel__animation:not([data-phase="check"], [data-phase="push"]) .signal-reel__check,
 .signal-reel__animation:not([data-phase="ack"], [data-phase="complete"]) .signal-reel__ack,
@@ -955,7 +972,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 
 .signal-reel__print {
   grid-area: 2 / 1;
-  contain: size;
+  contain: layout style size;
   white-space: break-spaces;
   overflow-wrap: anywhere;
   font: 600 clamp(20px, 4.3cqi, 32px)/1.2 var(--openshell-mono);
@@ -1041,7 +1058,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .signal-reel__cursor { animation: signal-reel-blink 1.1s linear infinite; }
+  .signal-reel[data-visible] .signal-reel__cursor { animation: signal-reel-blink 1.1s linear infinite; }
 }
 
 @keyframes signal-reel-blink {
@@ -1052,7 +1069,7 @@ body:has(.signal-reel[data-in-view]) #__toc:not(:checked) + .md-sidebar-button__
 /* Preserve line height and blink timing while waiting for the next glyph. */
 .signal-reel__print:not([data-caret]) .signal-reel__cursor { visibility: hidden; }
 
-.signal-reel__print:has(mark) .signal-reel__cursor,
+.signal-reel__print[data-selected] .signal-reel__cursor,
 .signal-reel__animation:not([data-phase="opening"], [data-phase="decode"], [data-phase="extract"]) .signal-reel__cursor {
   visibility: hidden;
   animation: none;
