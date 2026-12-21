@@ -78,6 +78,7 @@
     const category = find(".signal-reel__category");
     const resource = find(".signal-reel__resource");
     const snapshot = find(".signal-reel__snapshot");
+    const lens = find(".signal-reel__lens");
     const fragment = find(".signal-reel__fragment b");
     const jumps = find(".signal-reel__memory").children;
     const reading = find(".signal-reel__reading");
@@ -88,6 +89,7 @@
     const original = find(".signal-reel__original");
     const filename = find(".signal-reel__readout b");
     const readout = find(".signal-reel__readout span");
+    const inspection = find(".signal-reel__inspection");
     const decoder = find(".signal-reel__decoder");
     const encoding = find(".signal-reel__labels b");
     const track = find(".signal-reel__track");
@@ -120,6 +122,14 @@
       mark.style.setProperty("--index", index);
       gauges.append(mark);
     }
+    let lastGaugeShift = "";
+    function setGaugeShift(shift) {
+      const transform = shift ? `translateX(${(shift * 100 / 24).toFixed(3)}%)` : "";
+      if (transform !== lastGaugeShift) {
+        lastGaugeShift = transform;
+        gauges.style.transform = transform;
+      }
+    }
     const waveform = find(".signal-reel__morse");
     const digits = Array.from({ length: 2 }, () => {
       const group = document.createElement("div");
@@ -136,11 +146,81 @@
       decoder.append(cell);
       return { group, pulses: Array.from(pulses.children), label, cell };
     });
+    const props = new WeakMap();
+    function setProp(el, name, value) {
+      const next = String(value);
+      let cache = props.get(el);
+      if (!cache) {
+        cache = Object.create(null);
+        props.set(el, cache);
+      }
+      if (cache[name] === next) return;
+      cache[name] = next;
+      el.style.setProperty(name, next);
+    }
+
+    const flags = new WeakMap();
+    function setFlag(el, name, on) {
+      const next = Boolean(on);
+      let cache = flags.get(el);
+      if (!cache) {
+        cache = Object.create(null);
+        flags.set(el, cache);
+      }
+      if (cache[name] === next) return;
+      cache[name] = next;
+      el.toggleAttribute(name, next);
+    }
+
+    let lastReplyText = "";
+    let pendingScroll;
     let trial, channel, stops, text, isScript, plainCard, opening, fileStart, usesMorse;
     let sample, selected, groupSize, extracting;
     let duration, checkStart, pushStart, ackStart, replyStop, position, playing, frame, lastTime, scroll;
     let shown, arrivals, firstFileGroup, cleared;
     let visible = false;
+    let snapW = 0, snapH = 0, lastLensX = 0, lastLensY = 0, lastLensTransform = "";
+    let printClientHeight = 0;
+
+    function positionLens(x, y) {
+      lastLensX = x;
+      lastLensY = y;
+      if (!snapW || !snapH) {
+        snapW = snapshot.clientWidth;
+        snapH = snapshot.clientHeight;
+      }
+      if (!snapW || !snapH) return;
+      // Whole device pixels, as the left and top this replaced were laid out,
+      // so that the lens is never drawn between pixels and softened.
+      const dpr = window.devicePixelRatio || 1;
+      const snap = (value) => Math.round(value * dpr) / dpr;
+      const transform = `translate3d(${snap(x * snapW / 100)}px, ${snap(y * snapH / 100)}px, 0)`;
+      if (transform !== lastLensTransform) {
+        lastLensTransform = transform;
+        lens.style.transform = transform;
+      }
+    }
+
+    let resizeObserver;
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target === snapshot) {
+            snapW = entry.contentRect.width;
+            snapH = entry.contentRect.height;
+            if (channel === "locks" && marks) positionLens(lastLensX, lastLensY);
+          } else if (entry.target === print) {
+            printClientHeight = print.clientHeight;
+          }
+        }
+      });
+      resizeObserver.observe(snapshot);
+      resizeObserver.observe(print);
+    }
+
+    function syncLockKey() {
+      setFlag(resource, "data-lock-key", track.dataset.resource === "locks" && !track.hasAttribute("data-reply"));
+    }
 
     // Fold a single static strip into rows. Each mark represents one display
     // group. The spacing is illustrative, independent of the archived text.
@@ -148,7 +228,7 @@
     let columns, marks;
     function drawSnapshot() {
       columns = Math.ceil(arrivals.length / lockRows);
-      snapshot.style.setProperty("--rows", lockRows);
+      setProp(snapshot, "--rows", lockRows);
       snapshot.setAttribute("aria-valuemin", 0);
       snapshot.setAttribute("aria-valuemax", arrivals.length);
       marks = arrivals.map((item, index) => {
@@ -163,7 +243,7 @@
         mark.style.top = y + "%";
         return { mark, x, y };
       });
-      snapshot.replaceChildren(...marks.map(point => point.mark), find(".signal-reel__lens"));
+      snapshot.replaceChildren(...marks.map(point => point.mark), lens);
     }
 
     // Cross the midpoint exactly when the decoded fragment changes, even
@@ -178,8 +258,7 @@
       const t = !animate || !from ? 1 : ease(Math.min(1, (delta + half) / (2 * half)));
       const x = t === 1 ? to.x : from.x + (to.x - from.x) * t;
       const y = t === 1 ? to.y : from.y + (to.y - from.y) * t;
-      snapshot.style.setProperty("--x", x + "%");
-      snapshot.style.setProperty("--y", y + "%");
+      positionLens(x, y);
     }
 
     function readLock(index) {
@@ -276,7 +355,8 @@
       }
       const changed = displayedRhythm !== pattern;
       displayedRhythm = pattern;
-      decoder.toggleAttribute("data-listening", listening);
+      setFlag(decoder, "data-listening", listening);
+      setFlag(inspection, "data-listening", listening);
       digits.forEach(({ group, pulses, label, cell }, i) => {
         const symbol = pattern.symbols[i];
         if (changed) group.hidden = !symbol;
@@ -285,7 +365,7 @@
           cell.hidden = true;
           return;
         }
-        group.toggleAttribute("data-muted", selected !== undefined && selected !== i);
+        setFlag(group, "data-muted", selected !== undefined && selected !== i);
         const done = time >= symbol.end;
         const letter = done ? symbol.label : "";
         if (label.textContent !== letter) label.textContent = letter;
@@ -321,7 +401,7 @@
         const item = arrivals[index];
         // A new section in the terminal doesn't interrupt the activity trace.
         const level = index === shown ? current.level : item?.reading.level ?? 0;
-        gauges.children[i].style.setProperty("--level", level);
+        setProp(gauges.children[i], "--level", level);
       }
     }
 
@@ -336,7 +416,7 @@
       if (channel === "processes") {
         const span = Math.min(200, (start + left) * 0.9);
         const shift = previous ? 1 - ease(Math.min(1, start / span)) : 0;
-        gauges.style.setProperty("--shift", shift * 100 + "%");
+        setGaugeShift(shift);
         return;
       }
       // The same gauge carries the instruction and the script.
@@ -354,17 +434,17 @@
       const blend = (a, b) => a + (b - a) * t;
       if (from.levels) {
         from.levels.forEach((level, i) => {
-          jumps[i].style.setProperty("--level", blend(level, to.levels[i]));
+          setProp(jumps[i], "--level", blend(level, to.levels[i]));
         });
       } else if (resource === "processes") {
-        gauges.style.setProperty("--shift", "0%");
+        setGaugeShift(0);
       } else {
         const level = blend(from.level, to.level);
         if (resource === "storage") {
-          gauges.style.setProperty("--free", 1 - level);
+          setProp(gauges, "--free", 1 - level);
         } else {
           const size = resource === "terminals" ? 8 : resource === "handles" ? 12 : 24;
-          gauges.style.setProperty("--count", size * level);
+          setProp(gauges, "--count", size * level);
         }
       }
     }
@@ -502,11 +582,16 @@
       return button;
     });
 
+    const cellState = Array.from({ length: 9 }, () => ({ hidden: false, value: "", label: "", ariaLabel: "", pressed: "" }));
     function selectGroup(index) {
-      if (selected !== undefined) cells[selected].setAttribute("aria-pressed", "false");
+      if (selected !== undefined) {
+        cells[selected].setAttribute("aria-pressed", "false");
+        cellState[selected].pressed = "false";
+      }
       selected = index;
       const active = index ?? arrivals[shown].activeIndex ?? 0;
       showReading(active);
+      setFlag(print, "data-selected", index !== undefined);
       // A reading can represent the first byte of a longer batch. Only
       // highlight text when the reader explicitly selects a decoder cell.
       if (index === undefined) {
@@ -520,6 +605,7 @@
       mark.toggleAttribute("data-newline", mark.textContent === "\n");
       fresh.replaceChildren(sample.slice(0, start), mark, sample.slice(end));
       cells[index].setAttribute("aria-pressed", "true");
+      cellState[index].pressed = "true";
       if (isScript && !opening) {
         scroll = undefined;
         print.scrollTop = print.scrollHeight;
@@ -530,14 +616,23 @@
       opening = Boolean(item.source);
       extracting = !item.resource;
       print.toggleAttribute("data-instructions", opening);
+      setFlag(print, "data-selected", false);
       if (!opening && !isScript) delete print.dataset.rest;
       channel = item.resource ?? trial.channel;
       track.dataset.resource = channel;
+      if (channel !== "processes") setGaugeShift(0);
+      syncLockKey();
       decoder.querySelector("[data-source]")?.removeAttribute("data-source");
-      decoder.removeAttribute("data-listening");
+      setFlag(decoder, "data-listening", false);
+      setFlag(inspection, "data-listening", false);
       for (const { cell } of digits) cell.hidden = true;
       // Old instruction cells can wrap into another row when changing methods.
-      cells.forEach(cell => { cell.hidden = true; });
+      cells.forEach((cell, i) => {
+        if (!cellState[i].hidden) {
+          cellState[i].hidden = true;
+          cell.hidden = true;
+        }
+      });
       groupSize = !opening && channel === "terminals" ? 3 : 1;
       const format = usesMorse ? "Morse" : groupSize === 3 ? "Base64" :
         channel === "memory" ? "Hex" : "ASCII";
@@ -608,37 +703,60 @@
       // Reserve the rest of the word so it never jumps to a new line mid-typing.
       print.dataset.rest = endsInText ? source.slice(count).match(/^\S*/)[0] : "";
       for (const [index, cell] of cells.entries()) {
+        const state = cellState[index];
         const group = sample.slice(index * groupSize, (index + 1) * groupSize);
-        cell.hidden = !group;
-        if (!group) continue;
+        const hidden = !group;
+        if (state.hidden !== hidden) {
+          state.hidden = hidden;
+          cell.hidden = hidden;
+        }
+        if (hidden) continue;
         const value = opening && usesMorse ? morse[group] || "␣" :
           displayValue(opening && channel !== "memory" ? "ascii" : channel, group);
         const label = visibleText(group);
-        cell.firstChild.textContent = value;
-        cell.lastChild.textContent = label;
-        cell.setAttribute("aria-label", encoding.textContent + " " + value + " → " + label);
-        cell.setAttribute("aria-pressed", "false");
+        if (state.value !== value) {
+          state.value = value;
+          cell.firstChild.textContent = value;
+        }
+        if (state.label !== label) {
+          state.label = label;
+          cell.lastChild.textContent = label;
+        }
+        const ariaLabel = encoding.textContent + " " + value + " → " + label;
+        if (state.ariaLabel !== ariaLabel) {
+          state.ariaLabel = ariaLabel;
+          cell.setAttribute("aria-label", ariaLabel);
+        }
+        if (state.pressed !== "false") {
+          state.pressed = "false";
+          cell.setAttribute("aria-pressed", "false");
+        }
       }
       if (isScript && !opening) {
         // Start scrolling before blank lines arrive together. Keep the
         // current text visible while making room for up to two more rows.
         const next = arrivals[last + 1]?.newRows ?? 0;
         const following = arrivals[last + 2]?.newRows ?? 0;
-        print.style.setProperty("--line-room", Math.min(2, Math.max(next, following - 1)));
-        const target = Math.max(0, print.scrollHeight - print.clientHeight);
-        if (!animate || changed) {
-          print.scrollTop = target;
-        } else {
-          // Ease each line independently. A second newline can arrive before
-          // the first scroll finishes, especially on narrow displays.
-          const from = scroll?.target ?? print.scrollTop;
-          if (target > from) {
-            scroll ??= { moves: [] };
-            scroll.target = target;
-            const distance = target - from;
-            const span = Math.min(290, pace.scroll + 1.6 * distance) / duration;
-            scroll.moves.push({ start: position, distance, span });
-          }
+        setProp(print, "--line-room", Math.min(2, Math.max(next, following - 1)));
+        pendingScroll = { animate, changed };
+      }
+    }
+
+    function syncScriptScroll(animate, changed) {
+      const viewHeight = printClientHeight || print.clientHeight;
+      const target = Math.max(0, print.scrollHeight - viewHeight);
+      if (!animate || changed) {
+        print.scrollTop = target;
+      } else {
+        // Ease each line independently. A second newline can arrive before
+        // the first scroll finishes, especially on narrow displays.
+        const from = scroll?.target ?? print.scrollTop;
+        if (target > from) {
+          scroll ??= { moves: [] };
+          scroll.target = target;
+          const distance = target - from;
+          const span = Math.min(290, pace.scroll + 1.6 * distance) / duration;
+          scroll.moves.push({ start: position, distance, span });
         }
       }
     }
@@ -703,17 +821,17 @@
         const ramp = Math.min(1, progress * 4);
         const held = Math.max(0, (progress - 0.25) / 0.75);
         if (held > 0) value = hold;
-        acknowledgment.style.setProperty("--held", held);
+        setProp(acknowledgment, "--held", held);
         drawReading(replyReadings[0], replyReadings[1], ease(ramp), channel);
       } else if (morse) {
-        pattern.style.setProperty("--read", 100 * progress + "%");
+        setProp(pattern, "--read", 100 * progress + "%");
         const count = replyRhythm.symbols.filter(symbol => symbol.end <= progress * replyRhythm.beats).length;
         value = morse.slice(0, count);
         if (count === morse.length) value += " → Push confirmed";
       } else if (channel === "locks") {
         value = excerpt.slice(0, Math.floor(progress * excerpt.length));
         for (let i = 0; i < pattern.childElementCount; i++) {
-          pattern.children[i].toggleAttribute("data-read", progress * pattern.childElementCount > i);
+          setFlag(pattern.children[i], "data-read", progress * pattern.childElementCount > i);
         }
       } else {
         const cursor = progress * (replyReadings.length - 1);
@@ -721,8 +839,11 @@
         value = excerpt.slice(0, Math.round(cursor));
         drawReading(replyReadings[index], replyReadings[index + 1], ease(cursor - index), channel);
       }
-      if (replyValue.textContent !== value) replyValue.textContent = value;
-      reply.style.setProperty("--return", ease(t) * 100 + "%");
+      if (lastReplyText !== value) {
+        lastReplyText = value;
+        replyValue.textContent = value;
+      }
+      setProp(reply, "--return", ease(t) * 100 + "%");
     }
 
     function drawStatus(stage, fraction) {
@@ -736,8 +857,8 @@
         ? (isScript ? "c890dbb5…51f67b28" : "Includes the final newline") : "";
       if (checkTitle.textContent !== title) checkTitle.textContent = title;
       if (checkDetail.textContent !== detail) checkDetail.textContent = detail;
-      check.toggleAttribute("data-verified", verified);
-      check.style.setProperty("--progress", amount);
+      setFlag(check, "data-verified", verified);
+      setProp(check, "--progress", amount);
     }
 
     function showPhase() {
@@ -749,6 +870,8 @@
       const restore = !replying && track.hasAttribute("data-reply");
       track.toggleAttribute("data-reply", replying);
       track.dataset.resource = replying ? trial.reply.channel : channel;
+      if (track.dataset.resource !== "processes") setGaugeShift(0);
+      syncLockKey();
       category.textContent = categories[track.dataset.resource];
       resource.textContent = resources[track.dataset.resource];
       // A calling card is already in the instruction. Preserve its final
@@ -767,9 +890,32 @@
       return true;
     }
 
+    function findArrival(staticMorse) {
+      // Fast path for steady forward playback: stay on `shown` or step forward.
+      if (!staticMorse && shown >= 0 && shown < arrivals.length && arrivals[shown].position <= position) {
+        let index = shown;
+        while (index + 1 < arrivals.length && arrivals[index + 1].position <= position) index++;
+        return index;
+      }
+      let lo = 0, hi = arrivals.length - 1, found = -1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (arrivals[mid].position <= position) {
+          found = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      if (staticMorse) {
+        while (found >= 0 && arrivals[found].partial) found--;
+      }
+      return found;
+    }
+
     function render(animate = false) {
       const staticMorse = usesMorse && reduceMotion.matches;
-      const last = arrivals.findLastIndex(item => item.position <= position && !(staticMorse && item.partial));
+      const last = findArrival(staticMorse);
       const beforeFile = position >= fileStart && last < firstFileGroup;
       const clear = beforeFile || (position >= checkStart && position < 1);
       const newSample = last !== shown || cleared !== clear;
@@ -786,29 +932,33 @@
       const stage = animation.dataset.phase;
       const stageStart = stage === "check" ? checkStart : stage === "push" ? pushStart : ackStart;
       const waiting = last < 0 || beforeFile || (clear && (position - stageStart) * duration < 90);
-      animation.toggleAttribute("data-waiting", waiting);
+      setFlag(animation, "data-waiting", waiting);
       if (stage === "check" || stage === "push") {
         const end = stage === "check" ? pushStart : ackStart;
         drawStatus(stage, (position - stageStart) / (end - stageStart));
       }
-      const previousReply = replyValue.textContent;
+      const previousReply = lastReplyText;
       if (position >= ackStart) drawReply((position - ackStart) / (1 - ackStart));
-      if (scroll) moveText();
-      if (newPhase || newSample || previousReply !== replyValue.textContent) {
+      if (newPhase || newSample || previousReply !== lastReplyText) {
         const phase = position >= ackStart ? "Acknowledgment from receiver to sender" :
           chapters.querySelector("[aria-current]").textContent;
         const { seen } = trial.reply;
         const outcome = seen === null ? "ACK receipt unknown" : seen ? "ACK seen" : "ACK not seen";
         const context = position >= ackStart
-          ? ["Pushed to main", resource.textContent, replyLabel.textContent, replyValue.textContent, position === 1 ? outcome : "Sending"].filter(Boolean).join(" · ")
+          ? ["Pushed to main", resource.textContent, replyLabel.textContent, lastReplyText, position === 1 ? outcome : "Sending"].filter(Boolean).join(" · ")
           : stage === "extract" && !beforeFile ? "Receiver · " + (conversion.textContent || visibleText(sample)) + " · " + readout.textContent
           : readout.textContent;
         progress.setAttribute("aria-valuetext", [phase, category.textContent, opening ? resources[channel] : trial.filename, context].join(" · "));
       }
       const delivery = ease(Math.min(1, Math.max(0, (position - pushStart) / (ackStart - pushStart))));
-      push.style.setProperty("--delivery", delivery * 100 + "%");
+      setProp(push, "--delivery", delivery * 100 + "%");
       const tick = Math.round(position * 1000);
       if (progress.valueAsNumber !== tick) progress.valueAsNumber = tick;
+      if (pendingScroll) {
+        syncScriptScroll(pendingScroll.animate, pendingScroll.changed);
+        pendingScroll = undefined;
+      }
+      if (scroll) moveText();
     }
 
     function tick(now) {
@@ -857,11 +1007,18 @@
       render();
     });
     const observer = new IntersectionObserver(([entry]) => {
-      if (!root.isConnected) return observer.disconnect();
-      visible = entry.intersectionRatio >= 0.6;
-      root.toggleAttribute("data-in-view", visible);
-      setPlaying(playing);
-    }, { threshold: 0.6 });
+      if (!root.isConnected) {
+        resizeObserver?.disconnect();
+        return observer.disconnect();
+      }
+      root.toggleAttribute("data-visible", entry.isIntersecting);
+      const nextVisible = entry.intersectionRatio >= 0.6;
+      if (nextVisible !== visible) {
+        visible = nextVisible;
+        root.toggleAttribute("data-in-view", visible);
+        setPlaying(playing);
+      }
+    }, { threshold: [0, 0.6] });
     observer.observe(find(".signal-reel__terminal"));
 
     function seek(next) {
