@@ -16,6 +16,7 @@
   --trace-canvas: #eeeae1;
   margin: 1.8rem 0;
   overflow: hidden;
+  contain: layout style;
   border: 1px solid var(--openshell-rule);
   border-radius: 0.8rem;
   box-shadow: 0 12px 36px #2026250b;
@@ -105,7 +106,7 @@
 .pi-traces__expand { position: absolute; top: calc(100% + .3rem); right: 0; z-index: 5; display: grid; gap: .4rem; width: 13rem; max-width: calc(100vw - 3rem); padding: .6rem; border: 1px solid var(--openshell-rule); border-radius: .4rem; background: var(--trace-surface); box-shadow: 0 .3rem 1rem #00000020; color: var(--openshell-ink); font-size: .6rem; }
 .pi-traces__display-row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
 .pi-traces__display-row .pi-traces__button { min-width: 4.5rem; }
-.pi-traces__conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: .7rem 1.2rem 1.4rem; border-block: 1px solid var(--openshell-rule); background: var(--trace-canvas); }
+.pi-traces__conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; contain: layout style paint; padding: .7rem 1.2rem 1.4rem; border-block: 1px solid var(--openshell-rule); background: var(--trace-canvas); }
 .pi-traces__prompt { display: flex; align-items: center; gap: .65rem; margin: .8rem 0 1.1rem; color: var(--openshell-muted); font: .5rem var(--openshell-mono); text-transform: uppercase; letter-spacing: .08em; }
 .pi-traces__prompt::before, .pi-traces__prompt::after { content: ""; height: 1px; flex: 1; background: var(--openshell-rule); }
 .pi-chat { --role-color: var(--trace-assistant); --role-bg: var(--trace-assistant-bg); max-width: 92%; margin: 0 0 1.1rem; font-size: .68rem; line-height: 1.65; }

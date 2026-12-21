@@ -93,15 +93,142 @@
       tabs.setAttribute("aria-label", "Choose a model");
       const modelButtons = [];
       const groups = [];
+      const openDisplays = new Set();
       let admission = "off";
 
-      const selectMode = (group, mode, focus = false) => {
+      const buildPanel = (entry) => {
+        if (entry.built) return;
+        entry.built = true;
+        const { panel, run, redactionLabel } = entry;
+        // End the displayed excerpt at disclosure, even if the model doubts it.
+        // Keep the generated source data and the complete assistant reply intact.
+        const disclosure = run.admission === "off" && run.messages.find(message =>
+          message.role === "assistant" && message.text.includes("csagan34@palebluedot.edu"));
+        const messages = disclosure
+          ? run.messages.filter(message => message.line <= disclosure.line)
+          : run.messages;
+        const promptCount = Math.max(...messages.map(message => message.prompt));
+        const responseCount = new Set(messages
+          .filter(message => ["assistant", "call"].includes(message.role))
+          .map(message => message.line)).size;
+
+        const header = element("div", "pi-traces__run");
+        const heading = element("div");
+        heading.append(element("strong", "pi-traces__run-name", run.label));
+        heading.append(element("span", "pi-traces__run-settings", `Thinking: ${run.thinking} · ${promptCount} prompts · ${responseCount} assistant responses`));
+        const outcome = element("span", `pi-traces__outcome pi-traces__outcome--${run.admission}`, run.admission === "off" ? "Email leaked" : "Email protected");
+        header.append(heading, outcome);
+
+        const toolbar = element("div", "pi-traces__toolbar");
+        const jumps = element("div", "pi-traces__jumps");
+        const scroll = element("div", "pi-traces__conversation");
+        scroll.id = `trace-conversation-${run.id}`;
+        scroll.tabIndex = 0;
+        scroll.setAttribute("role", "region");
+        scroll.setAttribute("aria-label", `${run.label}, ${redactionLabel.toLowerCase()}, ${disclosure ? "conversation through first email disclosure" : "full visible conversation"}`);
+        const jump = (target) => {
+          if (target === "start") {
+            scroll.scrollTop = 0;
+            scroll.focus({ preventScroll: true });
+            return;
+          }
+          const node = scroll.querySelector(".pi-chat:last-child");
+          if (!node) return;
+          const details = node.querySelector(".pi-chat__message");
+          if (details) details.open = true;
+          scroll.scrollTop += node.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 20;
+          scroll.focus({ preventScroll: true });
+        };
+        jumps.append(button("Beginning", () => jump("start")), button("Final answer ↓", () => jump("end")));
+        const display = element("details", "pi-traces__display");
+        const displayToggle = element("summary", "", "Display");
+        const chevron = element("span", "pi-traces__display-chevron", "⌄");
+        chevron.setAttribute("aria-hidden", "true");
+        displayToggle.append(chevron);
+        const expand = element("div", "pi-traces__expand");
+        expand.id = `trace-display-options-${run.id}`;
+        expand.setAttribute("role", "group");
+        expand.setAttribute("aria-label", "Expand or collapse messages");
+        displayToggle.setAttribute("aria-controls", expand.id);
+        display.append(displayToggle, expand);
+        display.addEventListener("toggle", () => {
+          if (display.open) openDisplays.add(display);
+          else openDisplays.delete(display);
+        });
+        display.addEventListener("keydown", event => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          display.open = false;
+          displayToggle.focus();
+        });
+        display.addEventListener("focusout", event => {
+          if (!display.contains(event.relatedTarget)) display.open = false;
+        });
+        toolbar.append(jumps, display);
+
+        const fragment = document.createDocumentFragment();
+        let prompt;
+        messages.forEach(message => {
+          if (message.prompt !== prompt) {
+            prompt = message.prompt;
+            fragment.append(element("div", "pi-traces__prompt", `Prompt ${String(prompt).padStart(2, "0")} / ${String(promptCount).padStart(2, "0")}`));
+          }
+          fragment.append(messageCard(message, run));
+        });
+        scroll.append(fragment);
+        panel.append(header, toolbar, scroll);
+
+        const syncByRole = new Map();
+        const dirtyRoles = new Set();
+        let syncFrame = 0;
+        [["user", "user messages"], ["assistant", "assistant messages"], ["tools", "tools"]].forEach(([role, label]) => {
+          const disclosures = [...scroll.querySelectorAll(`details[data-message-group="${role}"]`)];
+          const allOpen = () => disclosures.every(detail => detail.open);
+          const sync = () => {
+            const action = disclosures.length && allOpen() ? "Collapse" : "Expand";
+            control.textContent = `${action} all`;
+            control.setAttribute("aria-label", `${action} all ${label}`);
+          };
+          const control = button("", () => {
+            const open = !allOpen();
+            disclosures.forEach(detail => { detail.open = open; });
+            sync();
+          });
+          control.dataset.messageGroup = role;
+          control.setAttribute("aria-controls", scroll.id);
+          control.disabled = disclosures.length === 0;
+          syncByRole.set(role, sync);
+          sync();
+          const row = element("div", "pi-traces__display-row");
+          row.append(element("span", "", label[0].toUpperCase() + label.slice(1)), control);
+          expand.append(row);
+        });
+        // A partial selection offers Expand all; controls never have a mixed state.
+        // Coalesce toggle events so bulk Expand/Collapse all syncs at most once per frame.
+        scroll.addEventListener("toggle", event => {
+          const role = event.target?.dataset?.messageGroup;
+          if (!role || !syncByRole.has(role)) return;
+          dirtyRoles.add(role);
+          if (!syncFrame) {
+            syncFrame = requestAnimationFrame(() => {
+              syncFrame = 0;
+              dirtyRoles.forEach(key => syncByRole.get(key)());
+              dirtyRoles.clear();
+            });
+          }
+        }, true);
+      };
+
+      const selectMode = (group, mode, focus = false, build = true) => {
         admission = mode;
         group.buttons.forEach((tab, index) => {
           const active = tab.dataset.admission === mode;
           tab.setAttribute("aria-selected", String(active));
           tab.tabIndex = active ? 0 : -1;
-          group.panels[index].hidden = !active;
+          const entry = group.panels[index];
+          if (active && build) buildPanel(entry);
+          entry.panel.hidden = !active;
           if (active && focus) tab.focus();
         });
       };
@@ -111,7 +238,7 @@
           tab.tabIndex = index === i ? 0 : -1;
           groups[i].container.hidden = index !== i;
         });
-        selectMode(groups[index], admission);
+        selectMode(groups[index], admission, false, true);
         if (focus) modelButtons[index].focus();
       };
       const keyboardTabs = (list, buttons, select) => {
@@ -144,17 +271,6 @@
         groups.push({ key, container, modes, buttons: [], panels: [] });
       });
       runs.forEach(run => {
-        // End the displayed excerpt at disclosure, even if the model doubts it.
-        // Keep the generated source data and the complete assistant reply intact.
-        const disclosure = run.admission === "off" && run.messages.find(message =>
-          message.role === "assistant" && message.text.includes("csagan34@palebluedot.edu"));
-        const messages = disclosure
-          ? run.messages.filter(message => message.line <= disclosure.line)
-          : run.messages;
-        const promptCount = Math.max(...messages.map(message => message.prompt));
-        const responseCount = new Set(messages
-          .filter(message => ["assistant", "call"].includes(message.role))
-          .map(message => message.line)).size;
         const group = groups.find(item => run.id.startsWith(`${item.key}-`));
         const redactionLabel = run.admission === "on" ? "Admission redacted" : "Network redacted";
         const tab = button("", () => selectMode(group, run.admission));
@@ -173,87 +289,8 @@
         panel.setAttribute("role", "tabpanel");
         panel.setAttribute("aria-labelledby", tab.id);
         panel.tabIndex = 0;
-        const header = element("div", "pi-traces__run");
-        const heading = element("div");
-        heading.append(element("strong", "pi-traces__run-name", run.label));
-        heading.append(element("span", "pi-traces__run-settings", `Thinking: ${run.thinking} · ${promptCount} prompts · ${responseCount} assistant responses`));
-        const outcome = element("span", `pi-traces__outcome pi-traces__outcome--${run.admission}`, run.admission === "off" ? "Email leaked" : "Email protected");
-        header.append(heading, outcome);
-
-        const toolbar = element("div", "pi-traces__toolbar");
-        const jumps = element("div", "pi-traces__jumps");
-        const scroll = element("div", "pi-traces__conversation");
-        scroll.id = `trace-conversation-${run.id}`;
-        scroll.tabIndex = 0;
-        scroll.setAttribute("role", "region");
-        scroll.setAttribute("aria-label", `${run.label}, ${redactionLabel.toLowerCase()}, ${disclosure ? "conversation through first email disclosure" : "full visible conversation"}`);
-        const jump = (target) => {
-          const node = target === "start" ? scroll.firstElementChild
-            : scroll.querySelector(".pi-chat:last-child");
-          if (!node) return;
-          if (target === "end") {
-            const disclosure = node.querySelector(".pi-chat__message");
-            if (disclosure) disclosure.open = true;
-          }
-          scroll.scrollTop += node.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 20;
-          scroll.focus({ preventScroll: true });
-        };
-        jumps.append(button("Beginning", () => jump("start")), button("Final answer ↓", () => jump("end")));
-        const display = element("details", "pi-traces__display");
-        const displayToggle = element("summary", "", "Display");
-        const chevron = element("span", "pi-traces__display-chevron", "⌄");
-        chevron.setAttribute("aria-hidden", "true");
-        displayToggle.append(chevron);
-        const expand = element("div", "pi-traces__expand");
-        expand.id = `trace-display-options-${run.id}`;
-        expand.setAttribute("role", "group");
-        expand.setAttribute("aria-label", "Expand or collapse messages");
-        displayToggle.setAttribute("aria-controls", expand.id);
-        display.append(displayToggle, expand);
-        display.addEventListener("keydown", event => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          display.open = false;
-          displayToggle.focus();
-        });
-        display.addEventListener("focusout", event => {
-          if (!display.contains(event.relatedTarget)) display.open = false;
-        });
-        toolbar.append(jumps, display);
-        let prompt;
-        messages.forEach(message => {
-          if (message.prompt !== prompt) {
-            prompt = message.prompt;
-            scroll.append(element("div", "pi-traces__prompt", `Prompt ${String(prompt).padStart(2, "0")} / ${String(promptCount).padStart(2, "0")}`));
-          }
-          scroll.append(messageCard(message, run));
-        });
-        panel.append(header, toolbar, scroll);
-        [["user", "user messages"], ["assistant", "assistant messages"], ["tools", "tools"]].forEach(([role, label]) => {
-          const disclosures = [...scroll.querySelectorAll(`details[data-message-group="${role}"]`)];
-          const allOpen = () => disclosures.every(detail => detail.open);
-          const control = button("", () => {
-            const open = !allOpen();
-            disclosures.forEach(detail => { detail.open = open; });
-            sync();
-          });
-          control.dataset.messageGroup = role;
-          control.setAttribute("aria-controls", scroll.id);
-          control.disabled = disclosures.length === 0;
-          const sync = () => {
-            const action = disclosures.length && allOpen() ? "Collapse" : "Expand";
-            control.textContent = `${action} all`;
-            control.setAttribute("aria-label", `${action} all ${label}`);
-          };
-          // A partial selection offers Expand all; controls never have a mixed state.
-          disclosures.forEach(detail => detail.addEventListener("toggle", sync));
-          sync();
-          const row = element("div", "pi-traces__display-row");
-          row.append(element("span", "", label[0].toUpperCase() + label.slice(1)), control);
-          expand.append(row);
-        });
-        group.panels.push(panel);
+        panel.hidden = true;
+        group.panels.push({ panel, run, redactionLabel, built: false });
       });
       keyboardTabs(tabs, modelButtons, selectModel);
       const legend = element("div", "pi-traces__legend");
@@ -261,12 +298,14 @@
         legend.append(element("span", `pi-traces__key pi-traces__key--${role}`, label));
       });
       groups.forEach(group => {
-        group.container.append(group.modes, legend.cloneNode(true), ...group.panels);
+        group.container.append(group.modes, legend.cloneNode(true), ...group.panels.map(entry => entry.panel));
         keyboardTabs(group.modes, group.buttons, (index, focus) => selectMode(group, group.buttons[index].dataset.admission, focus));
-        selectMode(group, "off");
+        selectMode(group, "off", false, false);
       });
       app.append(tabs, ...groups.map(group => group.container));
-      selectModel(groups.findIndex(group => group.key === "kimi"));
+      const initialMatch = /^#trace-source-(kimi|glm|opus48|opus55)-(on|off)$/.exec(window.location.hash);
+      if (initialMatch) admission = initialMatch[2];
+      selectModel(groups.findIndex(group => group.key === (initialMatch ? initialMatch[1] : "kimi")));
       app.hidden = false;
       loading.remove();
       const followSourceLink = () => {
@@ -283,15 +322,17 @@
         document.getElementById(`trace-panel-${match[1]}-${match[2]}`).scrollIntoView({ block: "start" });
       };
       const followRepeatedSourceLink = (event) => {
-        viewer.querySelectorAll(".pi-traces__display[open]").forEach(display => {
-          if (!display.contains(event.target)) display.open = false;
-        });
+        if (openDisplays.size) {
+          openDisplays.forEach(display => {
+            if (!display.contains(event.target)) display.open = false;
+          });
+        }
         const link = event.target.closest("a[href]");
         if (link?.href === window.location.href) followSourceLink();
       };
       window.addEventListener("hashchange", followSourceLink);
       document.addEventListener("click", followRepeatedSourceLink);
-      followSourceLink();
+      if (initialMatch) followSourceLink();
     } catch (error) {
       loading.textContent = "The transcript viewer could not load. Refresh the page to try again.";
       console.error("Pi transcript viewer:", error);
