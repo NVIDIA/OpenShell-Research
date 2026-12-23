@@ -145,7 +145,7 @@ hide:
           <span>Research</span>
         </div>
         <h3>Protecting frontier agent workloads with OpenShell</h3>
-        <p class="dev-note-card__summary">A reference architecture for how to run long-running, frontier-level agents on live systems, and the thirty-year-old security foundation it is built on.</p>
+        <p class="dev-note-card__summary">How to isolate frontier cyber agents, restrict inference tools, review access and stop a run from outside the workload.</p>
         <div class="dev-note-card__footer">
         <span class="dev-note-card__authors" aria-label="Author: Alex Watson">
           <img src="https://github.com/zredlined.png?size=64" alt="" loading="lazy">
