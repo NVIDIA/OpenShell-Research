@@ -133,7 +133,7 @@ If you’re building your own harness, we recommend separating the agent loop fr
 
 It’s a useful analogy because the two need different permissions. The brain needs access to model inference and session state. The hands need access to the files, tools and systems the agent is working on. A shell running a test suite, for example, can do its job without access to the model API.
 
-**OpenShell can secure both the brain and the hands.** Even a harness you trust processes untrusted input every time a tool returns a result. You can run the harness in one OpenShell sandbox and the tools in another, with separate policies governing which files and services each can access and which credentials OpenShell can use on its behalf.
+OpenShell can secure both the brain and the hands. Even a harness you trust processes untrusted input every time a tool returns a result. You can run the harness in one OpenShell sandbox and the tools in another, with separate policies governing which files and services each can access and which credentials OpenShell can use on its behalf.
 
 When you connect the two, define which operations the harness can request and what data the tools can return.
 
