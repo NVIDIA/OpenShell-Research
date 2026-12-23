@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="492" viewBox="0 0 1280 492" role="img" aria-labelledby="title desc">
+  <title id="title">Choosing which tools a model request can enable</title>
+  <desc id="desc">The operator allows one model endpoint. In this example, the operator configures OpenShell middleware to allow inference and approved client tools that run in the sandbox, and deny provider-hosted web fetch and remote MCP connections. The supervisor attaches credentials only to approved requests.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#111827}
+      .section {font-size:16px;font-weight:700;letter-spacing:1.1px;fill:#475569}
+      .label {font-size:22px;font-weight:700}
+      .small {font-size:18px;fill:#475569}
+      .tag {font-size:16px;font-weight:700;letter-spacing:.7px}
+      .line {fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .allow {fill:#416900} .deny {fill:#ab332a}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#334155"/></marker>
+    <marker id="allow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#579000"/></marker>
+    <g id="yes"><circle cx="0" cy="0" r="12" fill="#517e0b"/><path d="M-5 0 -1 4 6 -4" class="line" stroke="#fff"/><text x="21" y="6" class="tag allow">ALLOW</text></g>
+    <g id="no"><circle cx="0" cy="0" r="12" fill="#b63830"/><path d="M-4 -4 4 4 M4 -4 -4 4" class="line" stroke="#fff"/><text x="21" y="6" class="tag deny">DENY</text></g>
+  </defs>
+  <rect width="1280" height="492" fill="white" rx="18"/>
+  <text x="40" y="42" class="section">NETWORK POLICY</text>
+  <text x="356" y="42" class="section">OPENSHELL MIDDLEWARE</text>
+  <text x="946" y="42" class="section">SUPERVISOR DECISION</text>
+  <rect x="40" y="68" width="260" height="386" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/>
+  <g text-anchor="middle">
+    <text x="170" y="187" class="label">Model API</text>
+    <text x="170" y="222" class="small">One approved endpoint</text>
+    <path d="M68 253H272" stroke="#b5cdeb" stroke-width="2"/>
+    <text x="170" y="294" class="small">Requests can enable</text>
+    <text x="170" y="321" class="small">different tools.</text>
+  </g>
+  <path class="line" d="M300 261H353" stroke="#334155" marker-end="url(#arrow)"/>
+  <rect x="356" y="68" width="520" height="386" rx="14" fill="#f2f9e8" stroke="#76b900" stroke-width="2.5"/>
+  <text x="382" y="110" class="label">Example tool policy</text>
+  <text x="382" y="142" class="small">Inspect the capabilities in each request.</text>
+  <path d="M382 167H850 M382 234H850 M382 301H850 M382 368H850" stroke="#c6d9aa" stroke-width="1.5"/>
+  <g font-size="20" font-weight="550">
+    <text x="382" y="207">Inference without tools</text>
+    <text x="382" y="274">Approved tools in the sandbox</text>
+    <text x="382" y="341">Provider-hosted web fetch</text>
+    <text x="382" y="408">Remote MCP connections</text>
+  </g>
+  <use href="#yes" x="759" y="200"/><use href="#yes" x="759" y="267"/>
+  <use href="#no" x="759" y="334"/><use href="#no" x="759" y="401"/>
+  <path class="line" d="M876 161H943" stroke="#579000" marker-end="url(#allow)"/>
+  <path class="line" d="M876 361H907" stroke="#c2413b" stroke-dasharray="7 7"/>
+  <path class="line" d="M916 352L934 370M916 370L934 352" stroke="#c2413b"/>
+  <rect x="946" y="68" width="294" height="185" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="970" y="111" class="tag allow">ALL APPROVED</text>
+  <text x="970" y="151" class="label">Forward the request</text>
+  <text x="970" y="189" class="small">Attach the credential and</text>
+  <text x="970" y="215" class="small">send to the model API.</text>
+  <rect x="946" y="269" width="294" height="185" rx="14" fill="#fff7f6" stroke="#d9776e" stroke-width="2"/>
+  <text x="970" y="312" class="tag deny">ANY DENIED OR UNKNOWN</text>
+  <text x="970" y="352" class="label">Block the request</text>
+  <text x="970" y="390" class="small">Log the decision. No</text>
+  <text x="970" y="416" class="small">credential is attached.</text>
+</svg>
